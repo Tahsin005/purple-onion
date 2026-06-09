@@ -86,6 +86,7 @@ const BlogList = ({ onPostClick }) => {
         );
     }
 
+
     return (
         <div className="blog-list">
             <div className="blog-grid">

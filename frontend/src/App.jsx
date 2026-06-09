@@ -6,7 +6,6 @@ import BlogList from './components/BlogList';
 import BlogPost from './components/BlogPost';
 import './styles/global.css';
 
-// Blog List Page Component
 const BlogListPage = () => {
   const navigate = useNavigate();
 
@@ -17,7 +16,6 @@ const BlogListPage = () => {
   return <BlogList onPostClick={handlePostClick} />;
 };
 
-// Blog Post Page Component
 const BlogPostPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -29,54 +27,51 @@ const BlogPostPage = () => {
   return <BlogPost slug={slug} onBack={handleBackToList} />;
 };
 
-// Main App Component
 const App = () => {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   const SocialLinks = () => (
-    <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1.5rem', justifyContent: 'center' }}>
+    <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.25rem', justifyContent: 'center' }}>
       <a
         href="https://github.com/Tahsin005"
         target="_blank"
         rel="noopener noreferrer"
-        style={{ color: 'var(--text-secondary)', transition: 'color 0.2s' }}
+        style={{ color: 'var(--text-secondary)' }}
         className="social-link"
+        aria-label="GitHub"
       >
-        <Github size={24} />
+        <Github size={20} />
       </a>
       <a
         href="https://www.linkedin.com/in/md-tahsin-ferdous/"
         target="_blank"
         rel="noopener noreferrer"
-        style={{ color: 'var(--text-secondary)', transition: 'color 0.2s' }}
+        style={{ color: 'var(--text-secondary)' }}
         className="social-link"
+        aria-label="LinkedIn"
       >
-        <Linkedin size={24} />
+        <Linkedin size={20} />
       </a>
     </div>
   );
 
   useEffect(() => {
-    // Check if app is already installed
     if (window.matchMedia('(display-mode: standalone)').matches) {
       setIsInstalled(true);
     }
 
-    // Listen for beforeinstallprompt event
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
     };
 
-    // Listen for app installed event
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
     };
 
-    // Listen for online/offline events
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 
@@ -106,6 +101,8 @@ const App = () => {
 
   return (
     <BrowserRouter>
+      <div className="noise-overlay"></div>
+
       <div className="app-container">
         {!isOnline && (
           <div className="offline-banner">
@@ -120,9 +117,8 @@ const App = () => {
               <h1
                 className="site-title"
                 onClick={() => window.location.href = '/'}
-                style={{ cursor: 'pointer' }}
               >
-                PurpleOnion.sh
+                <span>Purple</span>Onion.sh
               </h1>
               <p className="site-tagline">[root@engine]:/var/log/development$ _</p>
             </div>
@@ -146,7 +142,9 @@ const App = () => {
 
         <footer className="blog-footer">
           <SocialLinks />
-          <p>SYSTEM STATUS: ONLINE | BUILD: 2026.1.19 | © {new Date().getFullYear()} The Onion Stack</p>
+          <p style={{ letterSpacing: '0.05em', opacity: 0.6 }}>
+            © {new Date().getFullYear()} PurpleOnion.sh &nbsp;·&nbsp; Built with ✦ &amp; Discord
+          </p>
         </footer>
       </div>
     </BrowserRouter>
