@@ -105,7 +105,6 @@ const BlogPost = ({ slug, onBack }) => {
                 <meta name="description" content={post.excerpt} />
                 <link rel="canonical" href={getCanonicalUrl()} />
 
-                {/* Open Graph / Facebook */}
                 <meta property="og:type" content="article" />
                 <meta property="og:url" content={getCanonicalUrl()} />
                 <meta property="og:title" content={post.title} />
@@ -114,7 +113,6 @@ const BlogPost = ({ slug, onBack }) => {
                     <meta property="og:image" content={post.images[0].proxyURL} />
                 )}
 
-                {/* Twitter */}
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="twitter:url" content={getCanonicalUrl()} />
                 <meta name="twitter:title" content={post.title} />
@@ -125,7 +123,7 @@ const BlogPost = ({ slug, onBack }) => {
             </Helmet>
 
             <button onClick={onBack} className="back-button">
-                
+                cd ..                
             </button>
 
             {post.images && post.images.length > 0 && (

@@ -120,16 +120,23 @@ const App = () => {
               >
                 <span>Purple</span>Onion.sh
               </h1>
-              <p className="site-tagline">[root@engine]:/var/log/development$ _</p>
+            </div>
+            <div>
+              
             </div>
             {!isInstalled && deferredPrompt && (
               <button
-                onClick={handleInstallClick}
-                className="btn btn-primary install-btn"
+              onClick={handleInstallClick}
+              className="btn btn-primary install-btn"
               >
                 <span>&gt; ./install.sh</span>
               </button>
             )}
+          </div>
+          <div className="header-content">
+            <div className="header-left">
+              <p className="site-tagline">[root@engine]:/var/log/development$ _</p>
+            </div>
           </div>
         </header>
 
