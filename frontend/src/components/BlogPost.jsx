@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { blogApi } from '../services/api';
-import { ArrowUp, TriangleAlert, Clock } from 'lucide-react';
+import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw } from 'lucide-react';
 import './BlogPost.css';
 import 'highlight.js/styles/github-dark.css';
 
@@ -24,6 +24,7 @@ const BlogPost = ({ slug, onBack }) => {
     const fetchPost = async () => {
         try {
             setLoading(true);
+            setError(null);
             const data = await blogApi.getBySlug(slug);
             setPost(data);
         } catch (err) {
@@ -34,64 +35,40 @@ const BlogPost = ({ slug, onBack }) => {
         }
     };
 
-    const getCanonicalUrl = () => {
-        return `${window.location.origin}/post/${slug}`;
-    };
+    const getCanonicalUrl = () => `${window.location.origin}/post/${slug}`;
 
     if (loading) {
         return (
-            <div className="blog-post">
-                <div className="skeleton-back-btn shimmer"></div>
+            <div className="blog-post-page post-skeleton">
+                <div className="sk-back skeleton" />
 
-                <div className="blog-post-skeleton">
-                    <div className="skeleton-hero shimmer"></div>
+                <div className="sk-hero skeleton" />
 
-                    <div className="blog-post-content">
-                        <header className="blog-post-header">
-                            <div className="skeleton-title shimmer"></div>
-                            <div className="skeleton-meta shimmer"></div>
-                        </header>
+                <div className="sk-title-1 skeleton" />
+                <div className="sk-title-2 skeleton" />
+                <div className="sk-meta skeleton" />
 
-                        <div className="blog-post-body">
-                            <div className="skeleton-divider shimmer"></div>
-                            <div className="skeleton-heading shimmer"></div>
-                            <div className="skeleton-paragraph">
-                                <div className="skeleton-line shimmer"></div>
-                                <div className="skeleton-line shimmer"></div>
-                                <div className="skeleton-line shimmer"></div>
-                                <div className="skeleton-line shimmer" style={{ width: '60%' }}></div>
-                            </div>
-
-                            <div className="skeleton-paragraph" style={{ marginTop: '2rem' }}>
-                                <div className="skeleton-line shimmer"></div>
-                                <div className="skeleton-line shimmer"></div>
-                                <div className="skeleton-line shimmer" style={{ width: '80%' }}></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                {[100, 90, 100, 80, 100, 70, 100, 85].map((w, i) => (
+                    <div key={i} className="sk-body-line skeleton" style={{ width: `${w}%` }} />
+                ))}
             </div>
         );
     }
 
     if (error || !post) {
         return (
-            <div className="blog-post">
+            <div className="blog-post-page">
                 <button onClick={onBack} className="back-button">
-                    
+                    <ChevronLeft size={15} /> Back
                 </button>
-                <div className="error-state">
+                <div className="error-state" style={{ marginTop: '2rem' }}>
                     <div className="error-icon-container">
-                        <TriangleAlert
-                            size={64}
-                            className="error-alert-icon"
-                            strokeWidth={2.5}
-                        />
+                        <TriangleAlert size={52} strokeWidth={1.5} />
                     </div>
-                    <h2>Oops! Post not found</h2>
+                    <h2>Post not found</h2>
                     <p>{error || 'The post you are looking for does not exist.'}</p>
-                    <button onClick={onBack} className="btn btn-primary">
-                        Back to Blog
+                    <button onClick={onBack} className="btn-retry">
+                        <RefreshCw size={14} /> Back to Blog
                     </button>
                 </div>
             </div>
@@ -99,12 +76,11 @@ const BlogPost = ({ slug, onBack }) => {
     }
 
     return (
-        <div className="blog-post">
+        <div className="blog-post-page">
             <Helmet>
-                <title>{post.title} - Purple Onion</title>
+                <title>{post.title} — PurpleOnion.sh</title>
                 <meta name="description" content={post.excerpt} />
                 <link rel="canonical" href={getCanonicalUrl()} />
-
                 <meta property="og:type" content="article" />
                 <meta property="og:url" content={getCanonicalUrl()} />
                 <meta property="og:title" content={post.title} />
@@ -112,7 +88,6 @@ const BlogPost = ({ slug, onBack }) => {
                 {post.images && post.images.length > 0 && (
                     <meta property="og:image" content={post.images[0].proxyURL} />
                 )}
-
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="twitter:url" content={getCanonicalUrl()} />
                 <meta name="twitter:title" content={post.title} />
@@ -123,11 +98,11 @@ const BlogPost = ({ slug, onBack }) => {
             </Helmet>
 
             <button onClick={onBack} className="back-button">
-                cd ..                
+                <ChevronLeft size={15} /> All Posts
             </button>
 
             {post.images && post.images.length > 0 && (
-                <div className="blog-post-hero">
+                <div className="post-hero">
                     <img
                         src={post.images[0].proxyURL}
                         alt={post.title}
@@ -135,25 +110,27 @@ const BlogPost = ({ slug, onBack }) => {
                 </div>
             )}
 
-            <article className="blog-post-content">
-                <header className="blog-post-header">
-                    <h1 className="blog-post-title">{post.title}</h1>
-                    <div className="blog-post-meta">
-                        <span className="reading-time">
-                            <Clock size={18} className="meta-icon" />
+            <article className="post-article">
+                <header className="post-header">
+                    <h1 className="post-title">{post.title}</h1>
+
+                    <div className="post-meta-row">
+                        <span className="post-reading-time">
+                            <Clock size={13} />
                             {post.readingTime} min read
                         </span>
                     </div>
+
                     {post.tags && post.tags.length > 0 && (
-                        <div className="blog-post-tags">
+                        <div className="post-tags">
                             {post.tags.map(tag => (
-                                <span key={tag} className="tag">{tag}</span>
+                                <span key={tag} className="post-tag">{tag}</span>
                             ))}
                         </div>
                     )}
                 </header>
 
-                <div className="blog-post-body">
+                <div className="post-body">
                     <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
                         rehypePlugins={[rehypeHighlight]}
@@ -163,14 +140,14 @@ const BlogPost = ({ slug, onBack }) => {
                 </div>
 
                 {post.images && post.images.length > 1 && (
-                    <div className="blog-post-gallery">
+                    <div className="post-gallery">
                         <h3>Gallery</h3>
                         <div className="gallery-grid">
                             {post.images.slice(1).map((image, index) => (
                                 <div key={index} className="gallery-item">
                                     <img
                                         src={image.proxyURL}
-                                        alt={`${post.title} - Image ${index + 2}`}
+                                        alt={`${post.title} — Image ${index + 2}`}
                                     />
                                 </div>
                             ))}
@@ -184,7 +161,7 @@ const BlogPost = ({ slug, onBack }) => {
                 className="scroll-top-btn"
                 aria-label="Scroll to top"
             >
-                <ArrowUp size={24} />
+                <ArrowUp size={18} />
             </button>
         </div>
     );

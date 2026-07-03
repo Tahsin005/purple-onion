@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TriangleAlert, Clock } from 'lucide-react';
+import { TriangleAlert, Clock, ArrowRight, RefreshCw } from 'lucide-react';
 import { blogApi } from '../services/api';
 import './BlogList.css';
 
@@ -15,6 +15,7 @@ const BlogList = ({ onPostClick }) => {
     const fetchPosts = async () => {
         try {
             setLoading(true);
+            setError(null);
             const data = await blogApi.getAll();
             setPosts(data);
         } catch (err) {
@@ -25,7 +26,6 @@ const BlogList = ({ onPostClick }) => {
         }
     };
 
-
     const extractImageFromBody = (body) => {
         if (!body) return null;
         const imageRegex = /!\[.*?\]\((.*?)\)/;
@@ -33,22 +33,22 @@ const BlogList = ({ onPostClick }) => {
         return match ? match[1] : null;
     };
 
-    const cleanBody = (body) => {
-        if (!body) return '';
-        return body.replace(/!\[.*?\]\(.*?\)/, '').trim();
-    };
-
     if (loading) {
         return (
             <div className="blog-list">
+                <div className="section-label">
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'hsl(var(--primary))', display: 'inline-block' }} />
+                    All Posts
+                </div>
                 <div className="blog-grid">
-                    {[1, 2, 3].map(i => (
-                        <div key={i} className="blog-card skeleton">
-                            <div className="skeleton-image"></div>
-                            <div className="skeleton-content">
-                                <div className="skeleton-title"></div>
-                                <div className="skeleton-text"></div>
-                                <div className="skeleton-text"></div>
+                    {[1, 2, 3, 4, 5, 6].map(i => (
+                        <div key={i} className="skeleton-card">
+                            <div className="sk-line skeleton skeleton-img" />
+                            <div className="skeleton-body">
+                                <div className="sk-line skeleton" style={{ height: '1.1rem', width: '85%' }} />
+                                <div className="sk-line skeleton" style={{ height: '0.75rem', width: '40%' }} />
+                                <div className="sk-line skeleton" style={{ height: '0.85rem', width: '100%' }} />
+                                <div className="sk-line skeleton" style={{ height: '0.85rem', width: '75%' }} />
                             </div>
                         </div>
                     ))}
@@ -59,52 +59,55 @@ const BlogList = ({ onPostClick }) => {
 
     if (error) {
         return (
-            <div className="error-state">
-                <div className="error-icon-container">
-                    <TriangleAlert
-                        size={64}
-                        className="error-alert-icon"
-                        strokeWidth={2.5}
-                    />
+            <div className="blog-list">
+                <div className="error-state">
+                    <div className="error-icon-container">
+                        <TriangleAlert size={56} strokeWidth={1.5} />
+                    </div>
+                    <h2>Something went wrong</h2>
+                    <p>{error}</p>
+                    <button onClick={fetchPosts} className="btn-retry">
+                        <RefreshCw size={15} /> Try Again
+                    </button>
                 </div>
-                <h2>Oops! Something went wrong</h2>
-                <p>{error}</p>
-                <button onClick={fetchPosts} className="btn btn-primary">
-                    Try Again
-                </button>
             </div>
         );
     }
 
     if (posts.length === 0) {
         return (
-            <div className="empty-state">
-                <span className="empty-icon">📝</span>
-                <h2>No posts yet</h2>
-                <p>Start writing by posting in your Discord blog channel!</p>
+            <div className="blog-list">
+                <div className="empty-state">
+                    <span className="empty-icon">📝</span>
+                    <h2>No posts yet</h2>
+                    <p>Start writing by posting in your Discord blog channel!</p>
+                </div>
             </div>
         );
     }
 
-
     return (
         <div className="blog-list">
+            <div className="section-label">
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'hsl(var(--primary))', display: 'inline-block' }} />
+                {posts.length} {posts.length === 1 ? 'Post' : 'Posts'}
+            </div>
             <div className="blog-grid">
-                {posts.map((post, index) => {
+                {posts.map((post) => {
                     const extractedImage = extractImageFromBody(post.body);
                     const featuredImage = post.images && post.images.length > 0
                         ? post.images[0].proxyURL
                         : extractedImage;
-
-                    const postNumber = posts.length - index;
 
                     return (
                         <article
                             key={post.slug}
                             className="blog-card"
                             onClick={() => onPostClick(post.slug)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => e.key === 'Enter' && onPostClick(post.slug)}
                         >
-                            <div className="blog-card-number">{postNumber}</div>
                             {featuredImage && (
                                 <div className="blog-card-image">
                                     <img
@@ -116,9 +119,10 @@ const BlogList = ({ onPostClick }) => {
                             )}
                             <div className="blog-card-content">
                                 <h2 className="blog-card-title">{post.title}</h2>
+
                                 <div className="blog-card-meta">
                                     <span className="reading-time">
-                                        <Clock size={16} className="meta-icon" />
+                                        <Clock size={13} className="meta-icon" />
                                         {post.readingTime} min read
                                     </span>
                                 </div>
@@ -126,13 +130,18 @@ const BlogList = ({ onPostClick }) => {
                                 {post.excerpt && (
                                     <p className="blog-card-excerpt">{post.excerpt}</p>
                                 )}
+
                                 {post.tags && post.tags.length > 0 && (
                                     <div className="blog-card-tags">
-                                        {post.tags.map(tag => (
+                                        {post.tags.slice(0, 3).map(tag => (
                                             <span key={tag} className="tag">{tag}</span>
                                         ))}
                                     </div>
                                 )}
+
+                                <span className="read-more-link">
+                                    Read article <ArrowRight size={13} />
+                                </span>
                             </div>
                         </article>
                     );

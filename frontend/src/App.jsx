@@ -1,29 +1,272 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
-import { Github, Linkedin } from 'lucide-react';
+import { Github, Linkedin, Rss, ArrowRight } from 'lucide-react';
 import BlogList from './components/BlogList';
 import BlogPost from './components/BlogPost';
 import './styles/global.css';
 
+const AmbientBackground = () => (
+  <div style={{
+    position: 'fixed', inset: 0, overflow: 'hidden',
+    pointerEvents: 'none', zIndex: -1, mixBlendMode: 'screen'
+  }}>
+    <div className="animate-blob" style={{
+      position: 'absolute', top: '-10%', left: '-10%',
+      width: 'min(60vw, 800px)', height: 'min(60vw, 800px)',
+      background: 'hsl(272 80% 55% / 0.20)',
+      borderRadius: '50%', filter: 'blur(150px)'
+    }} />
+    <div className="animate-blob" style={{
+      position: 'absolute', top: '20%', right: '-10%',
+      width: 'min(50vw, 600px)', height: 'min(50vw, 600px)',
+      background: 'hsl(285 85% 65% / 0.20)',
+      borderRadius: '50%', filter: 'blur(140px)', animationDelay: '2s'
+    }} />
+    <div className="animate-blob" style={{
+      position: 'absolute', bottom: '-20%', left: '20%',
+      width: 'min(55vw, 700px)', height: 'min(55vw, 700px)',
+      background: 'rgba(59, 130, 246, 0.15)',
+      borderRadius: '50%', filter: 'blur(160px)', animationDelay: '4s'
+    }} />
+  </div>
+);
+
+const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) => (
+  <header style={{
+    position: 'sticky', top: 0, zIndex: 50,
+    padding: '0 1.5rem',
+    background: 'rgba(255,255,255,0.02)',
+    backdropFilter: 'blur(50px)',
+    WebkitBackdropFilter: 'blur(50px)',
+    borderBottom: '1px solid rgba(255,255,255,0.07)',
+    boxShadow: 'inset 0 -1px 0 rgba(255,255,255,0.04)',
+  }}>
+    <div style={{
+      maxWidth: '1152px', margin: '0 auto',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      height: '64px', gap: '1rem'
+    }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+        <button
+          onClick={onTitleClick}
+          style={{
+            background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+            fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700,
+            letterSpacing: '-0.03em', color: 'hsl(var(--foreground))',
+            display: 'flex', alignItems: 'center', gap: '0',
+          }}
+        >
+          <span style={{ background: 'var(--gradient-primary)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Purple</span>
+          <span style={{ color: 'hsl(var(--foreground))' }}>Onion</span>
+          <span style={{ color: 'hsl(var(--muted-foreground))' }}>.sh</span>
+        </button>
+        <span style={{
+          fontFamily: 'var(--font-mono)', fontSize: '0.65rem',
+          color: 'hsl(var(--muted-foreground))', letterSpacing: '0.04em'
+        }}>
+          [root@engine]:/var/log/dev$ _
+        </span>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <a
+          href="https://github.com/Tahsin005" target="_blank" rel="noopener noreferrer"
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+            fontFamily: 'var(--font-display)', fontSize: '0.8rem', fontWeight: 500,
+            color: 'hsl(var(--muted-foreground))',
+            padding: '0.4rem 0.9rem', borderRadius: '99px',
+            border: '1px solid rgba(255,255,255,0.08)',
+            background: 'rgba(255,255,255,0.03)',
+            textDecoration: 'none',
+            transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.color = 'hsl(var(--foreground))';
+            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)';
+            e.currentTarget.style.background = 'rgba(255,255,255,0.07)';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
+            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+            e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+          }}
+        >
+          <Github size={14} /> GitHub
+        </a>
+        <a
+          href="https://www.linkedin.com/in/md-tahsin-ferdous/" target="_blank" rel="noopener noreferrer"
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+            fontFamily: 'var(--font-display)', fontSize: '0.8rem', fontWeight: 500,
+            color: 'hsl(var(--muted-foreground))',
+            padding: '0.4rem 0.9rem', borderRadius: '99px',
+            border: '1px solid rgba(255,255,255,0.08)',
+            background: 'rgba(255,255,255,0.03)',
+            textDecoration: 'none',
+            transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.color = 'hsl(var(--foreground))';
+            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)';
+            e.currentTarget.style.background = 'rgba(255,255,255,0.07)';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
+            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+            e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+          }}
+        >
+          <Linkedin size={14} /> LinkedIn
+        </a>
+
+        {!isInstalled && deferredPrompt && (
+          <button
+            onClick={onInstallClick}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+              fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 600,
+              color: 'hsl(var(--primary))',
+              padding: '0.4rem 0.9rem', borderRadius: '99px',
+              border: '1px solid hsl(var(--primary) / 0.3)',
+              background: 'hsl(var(--primary) / 0.08)',
+              cursor: 'pointer',
+              transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
+            }}
+          >
+            {'> ./install.sh'}
+          </button>
+        )}
+      </div>
+    </div>
+  </header>
+);
+
+const HeroBanner = () => (
+  <div style={{
+    padding: '5rem 1.5rem 3rem',
+    maxWidth: '1152px', margin: '0 auto',
+    animation: 'fadeUp 0.8s cubic-bezier(0.4,0,0.2,1) both',
+  }}>
+    <div style={{
+      display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
+      padding: '0.35rem 1rem', borderRadius: '99px',
+      background: 'hsl(var(--primary) / 0.1)',
+      border: '1px solid hsl(var(--primary) / 0.25)',
+      marginBottom: '1.5rem',
+    }}>
+      <Rss size={12} style={{ color: 'hsl(var(--primary))' }} />
+      <span style={{
+        fontFamily: 'var(--font-display)', fontSize: '11px', fontWeight: 500,
+        letterSpacing: '0.15em', textTransform: 'uppercase',
+        color: 'hsl(var(--primary))',
+      }}>Engineering Blog</span>
+    </div>
+    <h1 style={{
+      fontFamily: 'var(--font-display)',
+      fontSize: 'clamp(2.5rem, 7vw, 5rem)',
+      fontWeight: 700,
+      letterSpacing: '-0.04em',
+      lineHeight: 1.1,
+      marginBottom: '1.25rem',
+    }}>
+      <span style={{ color: 'hsl(var(--foreground))' }}>Peeling back </span>
+      <span style={{ background: 'var(--gradient-primary)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>software</span>
+      <br />
+      <span style={{ color: 'hsl(var(--foreground) / 0.5)' }}>engineering.</span>
+    </h1>
+    <p style={{
+      fontFamily: 'var(--font-display)', fontSize: 'clamp(1rem, 2vw, 1.2rem)',
+      fontWeight: 400, color: 'hsl(var(--muted-foreground))',
+      maxWidth: '560px', lineHeight: 1.7,
+    }}>
+      Raw, unfiltered technical writing — from architecture decisions to debugging at 3am.
+    </p>
+  </div>
+);
+
+const Footer = () => (
+  <footer style={{
+    marginTop: 'auto',
+    borderTop: '1px solid rgba(255,255,255,0.06)',
+    padding: '2.5rem 1.5rem',
+    textAlign: 'center',
+  }}>
+    <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
+      <a
+        href="https://github.com/Tahsin005" target="_blank" rel="noopener noreferrer"
+        style={{
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          width: '36px', height: '36px', borderRadius: '10px',
+          border: '1px solid rgba(255,255,255,0.08)',
+          background: 'rgba(255,255,255,0.03)',
+          color: 'hsl(var(--muted-foreground))',
+          textDecoration: 'none',
+          transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
+        }}
+        onMouseEnter={e => {
+          e.currentTarget.style.color = 'hsl(var(--foreground))';
+          e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)';
+        }}
+        onMouseLeave={e => {
+          e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
+          e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+        }}
+      >
+        <Github size={16} />
+      </a>
+      <a
+        href="https://www.linkedin.com/in/md-tahsin-ferdous/" target="_blank" rel="noopener noreferrer"
+        style={{
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          width: '36px', height: '36px', borderRadius: '10px',
+          border: '1px solid rgba(255,255,255,0.08)',
+          background: 'rgba(255,255,255,0.03)',
+          color: 'hsl(var(--muted-foreground))',
+          textDecoration: 'none',
+          transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
+        }}
+        onMouseEnter={e => {
+          e.currentTarget.style.color = 'hsl(var(--foreground))';
+          e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)';
+        }}
+        onMouseLeave={e => {
+          e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
+          e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+        }}
+      >
+        <Linkedin size={16} />
+      </a>
+    </div>
+    <p style={{
+      fontFamily: 'var(--font-display)', fontSize: '0.8rem', fontWeight: 500,
+      color: 'hsl(var(--muted-foreground))', letterSpacing: '0.04em',
+    }}>
+      © {new Date().getFullYear()} PurpleOnion.sh &nbsp;·&nbsp; Built with ✦ &amp; Discord
+    </p>
+  </footer>
+);
+
 const BlogListPage = () => {
   const navigate = useNavigate();
-
-  const handlePostClick = (slug) => {
-    navigate(`/post/${slug}`);
-  };
-
-  return <BlogList onPostClick={handlePostClick} />;
+  const handlePostClick = (slug) => navigate(`/post/${slug}`);
+  return (
+    <>
+      <HeroBanner />
+      <BlogList onPostClick={handlePostClick} />
+    </>
+  );
 };
 
 const BlogPostPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-
-  const handleBackToList = () => {
-    navigate('/');
-  };
-
+  const handleBackToList = () => navigate('/');
   return <BlogPost slug={slug} onBack={handleBackToList} />;
 };
 
@@ -32,54 +275,16 @@ const App = () => {
   const [isInstalled, setIsInstalled] = useState(false);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
-  const SocialLinks = () => (
-    <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.25rem', justifyContent: 'center' }}>
-      <a
-        href="https://github.com/Tahsin005"
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ color: 'var(--text-secondary)' }}
-        className="social-link"
-        aria-label="GitHub"
-      >
-        <Github size={20} />
-      </a>
-      <a
-        href="https://www.linkedin.com/in/md-tahsin-ferdous/"
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ color: 'var(--text-secondary)' }}
-        className="social-link"
-        aria-label="LinkedIn"
-      >
-        <Linkedin size={20} />
-      </a>
-    </div>
-  );
-
   useEffect(() => {
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-      setIsInstalled(true);
-    }
-
-    const handleBeforeInstallPrompt = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-
-    const handleAppInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-    };
-
+    if (window.matchMedia('(display-mode: standalone)').matches) setIsInstalled(true);
+    const handleBeforeInstallPrompt = (e) => { e.preventDefault(); setDeferredPrompt(e); };
+    const handleAppInstalled = () => { setIsInstalled(true); setDeferredPrompt(null); };
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
-
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
-
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
@@ -90,18 +295,20 @@ const App = () => {
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
-
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-
-    if (outcome === 'accepted') {
-      setDeferredPrompt(null);
-    }
+    if (outcome === 'accepted') setDeferredPrompt(null);
   };
 
   return (
     <BrowserRouter>
-      <div className="noise-overlay"></div>
+      <Helmet>
+        <title>PurpleOnion.sh — Engineering Blog</title>
+        <meta name="description" content="Peeling back software engineering, one layer at a time." />
+      </Helmet>
+
+      <div className="noise-overlay" />
+      <AmbientBackground />
 
       <div className="app-container">
         {!isOnline && (
@@ -111,48 +318,21 @@ const App = () => {
           </div>
         )}
 
-        <header className="blog-header">
-          <div className="header-content">
-            <div className="header-left">
-              <h1
-                className="site-title"
-                onClick={() => window.location.href = '/'}
-              >
-                <span>Purple</span>Onion.sh
-              </h1>
-            </div>
-            <div>
-              
-            </div>
-            {!isInstalled && deferredPrompt && (
-              <button
-              onClick={handleInstallClick}
-              className="btn btn-primary install-btn"
-              >
-                <span>&gt; ./install.sh</span>
-              </button>
-            )}
-          </div>
-          <div className="header-content">
-            <div className="header-left">
-              <p className="site-tagline">[root@engine]:/var/log/development$ _</p>
-            </div>
-          </div>
-        </header>
+        <Header
+          onTitleClick={() => window.location.href = '/'}
+          deferredPrompt={deferredPrompt}
+          isInstalled={isInstalled}
+          onInstallClick={handleInstallClick}
+        />
 
-        <main className="main-content">
+        <main style={{ flex: 1 }}>
           <Routes>
             <Route path="/" element={<BlogListPage />} />
             <Route path="/post/:slug" element={<BlogPostPage />} />
           </Routes>
         </main>
 
-        <footer className="blog-footer">
-          <SocialLinks />
-          <p style={{ letterSpacing: '0.05em', opacity: 0.6 }}>
-            © {new Date().getFullYear()} PurpleOnion.sh &nbsp;·&nbsp; Built with ✦ &amp; Discord
-          </p>
-        </footer>
+        <Footer />
       </div>
     </BrowserRouter>
   );
