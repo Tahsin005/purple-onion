@@ -64,7 +64,7 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
         <span style={{
           fontFamily: 'var(--font-mono)', fontSize: '0.65rem',
           color: 'hsl(var(--muted-foreground))', letterSpacing: '0.04em'
-        }}>
+        }} className="hide-on-mobile">
           [root@engine]:/var/log/dev$ _
         </span>
       </div>
@@ -93,7 +93,7 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
             e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
           }}
         >
-          <Github size={14} /> GitHub
+          <Github size={14} /> <span className="hide-on-mobile">GitHub</span>
         </a>
         <a
           href="https://www.linkedin.com/in/md-tahsin-ferdous/" target="_blank" rel="noopener noreferrer"
@@ -118,7 +118,7 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
             e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
           }}
         >
-          <Linkedin size={14} /> LinkedIn
+          <Linkedin size={14} /> <span className="hide-on-mobile">LinkedIn</span>
         </a>
 
         {!isInstalled && deferredPrompt && (
