@@ -84,12 +84,18 @@ const generateExcerpt = (body) => {
     if (!body) return '';
 
     const plainText = body
-        .replace(/[#*`_~]/g, '')
+        .replace(/!\[.*?\]\(.*?\)/g, '')
+        .replace(/\[([^\]]+)\]\(.*?\)/g, '$1')
+        .replace(/<[^>]+>/g, '')
+        .replace(/[#*`_~>|]/g, '')
+        .replace(/\s+/g, ' ')
         .trim();
 
-    return plainText.length > 160
-        ? plainText.substring(0, 160) + '...'
-        : plainText;
+    if (plainText.length <= 280) return plainText;
+
+    const truncated = plainText.slice(0, 280);
+    const lastSpace = truncated.lastIndexOf(' ');
+    return (lastSpace > 0 ? truncated.slice(0, lastSpace) : truncated) + '…';
 };
 
 const calculateReadingTime = (text) => {

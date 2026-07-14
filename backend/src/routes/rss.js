@@ -1,9 +1,39 @@
 import express from 'express';
 import { Feed } from 'feed';
-import { marked } from 'marked';
+import { readFileSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
 import { getProjection } from '../projections/state.js';
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const XSL_PATH = join(__dirname, '../../../public/feed.xsl');
+
+const buildExcerpt = (post) => {
+    if (post.excerpt && post.excerpt.trim().length > 0) {
+        return post.excerpt.trim();
+    }
+
+    const raw = (post.body || '')
+        .replace(/!\[.*?\]\(.*?\)/g, '')
+        .replace(/\[([^\]]+)\]\(.*?\)/g, '$1')
+        .replace(/<[^>]+>/g, '')
+        .replace(/[#*`_~>|]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    if (raw.length <= 280) return raw;
+
+    const truncated = raw.slice(0, 280);
+    const lastSpace = truncated.lastIndexOf(' ');
+    return (lastSpace > 0 ? truncated.slice(0, lastSpace) : truncated) + '…';
+};
+
 const router = express.Router();
+
+router.get('/feed.xsl', (req, res) => {
+    res.set('Content-Type', 'text/xsl');
+    res.sendFile(XSL_PATH);
+});
 
 const FEED_CONFIG = {
     title: 'Purple Onion',
@@ -50,7 +80,7 @@ router.get('/rss.xml', async (req, res) => {
                 title: post.title,
                 id: postUrl,
                 link: postUrl,
-                description: marked.parse(post.body || ''),
+                description: buildExcerpt(post),
                 author: [{ 
                     name: 'MD. Tahsin Ferdous',
                     link: FEED_CONFIG.link
@@ -62,8 +92,14 @@ router.get('/rss.xml', async (req, res) => {
             });
         });
 
-        res.set('Content-Type', 'application/rss+xml');
-        res.send(feed.rss2());
+        const rawXml = feed.rss2();
+        const styledXml = rawXml.replace(
+            '<?xml version="1.0" encoding="utf-8"?>',
+            '<?xml version="1.0" encoding="utf-8"?>\n<?xml-stylesheet type="text/xsl" href="/feed.xsl"?>'
+        );
+
+        res.set('Content-Type', 'application/rss+xml; charset=utf-8');
+        res.send(styledXml);
     } catch (error) {
         console.error('[RSS Feed] Error generating RSS feed:', error);
         res.status(500).json({ error: 'Failed to generate RSS feed' });
