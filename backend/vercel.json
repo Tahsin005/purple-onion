@@ -2,5 +2,12 @@
   "version": 2,
   "buildCommand": "npm install",
   "outputDirectory": ".",
-  "maxDuration": 60
+  "functions": {
+    "index.js": {
+      "maxDuration": 60
+    }
+  },
+  "routes": [
+    { "src": "/(.*)", "dest": "index.js" }
+  ]
 }
