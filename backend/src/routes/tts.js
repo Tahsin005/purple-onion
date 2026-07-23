@@ -1,28 +1,62 @@
 import express from 'express';
-import { EdgeTTS } from 'edge-tts-universal';
+import { Communicate } from 'edge-tts-universal';
+import { getProjection } from '../projections/state.js';
 
 const router = express.Router();
 
-router.post('/', async (req, res) => {
-    try {
-        const { text } = req.body;
+const stripMarkdown = (markdown) => {
+    if (!markdown) return '';
+    return markdown
+        .replace(/\|(.+)\|/g, '') // tables
+        .replace(/```[\s\S]*?```/g, '') // code blocks
+        .replace(/`([^`]+)`/g, '$1') // inline code
+        .replace(/!\[.*?\]\(.*?\)/g, '') // images
+        .replace(/\[([^\]]+)\]\(.*?\)/g, '$1') // links
+        .replace(/^>\s*\[!.*\]/gm, '') // callouts
+        .replace(/^>\s?/gm, '') // blockquotes
+        .replace(/^---/gm, '') // hr
+        .replace(/^#+\s+/gm, '') // headings
+        .replace(/[*_]{1,3}(.*?)[*_]{1,3}/g, '$1') // bold/italic
+        .replace(/<\/?[^>]+(>|$)/g, "") // html
+        .replace(/\n{3,}/g, '\n\n') // extra newlines
+        .trim();
+};
 
-        if (!text) {
-            return res.status(400).json({ error: 'Text content is required' });
+router.get('/:slug', async (req, res) => {
+    try {
+        const { slug } = req.params;
+        const state = await getProjection();
+        const post = state.blogPosts?.[slug];
+
+        if (!post || !post.body) {
+            return res.status(404).json({ error: 'Post not found or has no content' });
         }
 
-        const tts = new EdgeTTS(text, 'en-US-GuyNeural');
+        const cleanText = stripMarkdown(post.body);
 
-        const result = await tts.synthesize();
-        const arrayBuffer = await result.audio.arrayBuffer();
+        if (!cleanText) {
+            return res.status(400).json({ error: 'No readable text available' });
+        }
 
         res.setHeader('Content-Type', 'audio/mpeg');
-        res.setHeader('Content-Disposition', 'attachment; filename="blog-narration.mp3"');
+        res.setHeader('Transfer-Encoding', 'chunked');
 
-        return res.send(Buffer.from(arrayBuffer));
+        const communicate = new Communicate(cleanText, { voice: 'en-US-EmmaNeural' });
+        
+        for await (const chunk of communicate.stream()) {
+            if (chunk.type === 'audio' && chunk.data) {
+                res.write(chunk.data);
+            }
+        }
+        
+        res.end();
     } catch (error) {
-        console.error('TTS Generation Error:', error);
-        return res.status(500).json({ error: 'Failed to generate audio' });
+        console.error('TTS Streaming Error:', error);
+        if (!res.headersSent) {
+            res.status(500).json({ error: 'Failed to generate streaming audio' });
+        } else {
+            res.end(); // End the stream if headers were already sent
+        }
     }
 });
 

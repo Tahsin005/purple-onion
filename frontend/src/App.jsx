@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { Github, Linkedin, Rss, ArrowRight } from 'lucide-react';
+import { Toaster } from 'react-hot-toast';
 import BlogList from './components/BlogList';
 import BlogPost from './components/BlogPost';
 import './styles/global.css';
@@ -302,6 +303,19 @@ const App = () => {
 
   return (
     <BrowserRouter>
+      <Toaster 
+        position="top-center"
+        toastOptions={{
+          style: {
+            background: 'rgba(25, 25, 25, 0.95)',
+            color: '#fff',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            fontFamily: 'var(--font-sans)',
+            fontSize: '0.9rem'
+          }
+        }}
+      />
       <Helmet>
         <title>PurpleOnion.sh — Engineering Blog</title>
         <meta name="description" content="Peeling back software engineering, one layer at a time." />

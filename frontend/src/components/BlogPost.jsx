@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { blogApi } from '../services/api';
+import toast from 'react-hot-toast';
 import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw, Play, Pause, Link as LinkIcon, Check, Loader2 } from 'lucide-react';
 import './BlogPost.css';
 import 'highlight.js/styles/github-dark.css';
@@ -13,7 +14,6 @@ const BlogPost = ({ slug, onBack }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [isPlaying, setIsPlaying] = useState(false);
-    const [showCopyAlert, setShowCopyAlert] = useState(false);
     const [isAudioLoading, setIsAudioLoading] = useState(false);
     const audioRef = useRef(null);
 
@@ -36,25 +36,7 @@ const BlogPost = ({ slug, onBack }) => {
         return `${minutes}:${seconds.toString().padStart(2, '0')}`;
     };
 
-    const stripMarkdown = (markdown) => {
-        if (!markdown) return '';
-        return markdown
-            .replace(/\|(.+)\|/g, '') // tables
-            .replace(/```[\s\S]*?```/g, '') // code blocks
-            .replace(/`([^`]+)`/g, '$1') // inline code
-            .replace(/!\[.*?\]\(.*?\)/g, '') // images
-            .replace(/\[([^\]]+)\]\(.*?\)/g, '$1') // links
-            .replace(/^>\s*\[!.*\]/gm, '') // callouts
-            .replace(/^>\s?/gm, '') // blockquotes
-            .replace(/^---/gm, '') // hr
-            .replace(/^#+\s+/gm, '') // headings
-            .replace(/[*_]{1,3}(.*?)[*_]{1,3}/g, '$1') // bold/italic
-            .replace(/<\/?[^>]+(>|$)/g, "") // html
-            .replace(/\n{3,}/g, '\n\n') // extra newlines
-            .trim();
-    };
-
-    const toggleListen = async () => {
+    const toggleListen = () => {
         if (audioRef.current) {
             if (isPlaying) {
                 audioRef.current.pause();
@@ -66,45 +48,38 @@ const BlogPost = ({ slug, onBack }) => {
             return;
         }
 
-        try {
-            setIsAudioLoading(true);
-            const cleanText = stripMarkdown(post.body);
-            
-            const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'}/api/tts`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: cleanText })
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to generate audio');
-            }
-
-            const blob = await response.blob();
-            const audioUrl = URL.createObjectURL(blob);
-            
-            const audio = new Audio(audioUrl);
-            audio.onended = () => setIsPlaying(false);
-            audioRef.current = audio;
-
-            audio.play();
-            setIsPlaying(true);
-        } catch (error) {
-            console.error('Error playing audio:', error);
-            alert('Failed to load audio for this post.');
-        } finally {
+        const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+        const audioUrl = `${baseUrl}/api/tts/${post.slug}`;
+        
+        const audio = new Audio(audioUrl);
+        
+        setIsAudioLoading(true);
+        
+        audio.onplaying = () => setIsAudioLoading(false);
+        audio.onwaiting = () => setIsAudioLoading(true);
+        audio.onended = () => setIsPlaying(false);
+        audio.onerror = () => {
             setIsAudioLoading(false);
-        }
+            setIsPlaying(false);
+            alert('Failed to load audio for this post.');
+        };
+
+        audioRef.current = audio;
+
+        audio.play().then(() => {
+            setIsPlaying(true);
+        }).catch(err => {
+            console.error('Error playing audio:', err);
+            setIsAudioLoading(false);
+            alert('Failed to load audio for this post.');
+        });
     };
 
     const handleShare = async () => {
         const url = getCanonicalUrl();
         try {
             await navigator.clipboard.writeText(url);
-            setShowCopyAlert(true);
-            setTimeout(() => {
-                setShowCopyAlert(false);
-            }, 3000);
+            toast.success('Link copied to clipboard!');
         } catch (err) {
             console.error('Failed to copy text: ', err);
         }
@@ -281,13 +256,6 @@ const BlogPost = ({ slug, onBack }) => {
             >
                 <ArrowUp size={18} />
             </button>
-
-            {showCopyAlert && (
-                <div className="copy-toast">
-                    <Check size={16} />
-                    <span>Link copied to clipboard</span>
-                </div>
-            )}
         </div>
     );
 };
