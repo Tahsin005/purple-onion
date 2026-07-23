@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import { login, bot } from './src/discord/client.js';
 import blogRoutes from './src/routes/blogs.js';
 import rssRoutes from './src/routes/rss.js';
+import ttsRoutes from './src/routes/tts.js';
 import { getProjection } from './src/projections/state.js';
 
 dotenv.config();
@@ -29,6 +30,7 @@ app.get('/state', async (req, res) => {
 
 app.use('/posts', blogRoutes);
 app.use('/', rssRoutes);
+app.use('/api/tts', ttsRoutes);
 
 app.use((err, req, res, next) => {
     console.error(err.stack);
