@@ -14,6 +14,30 @@ const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 
+let botReadyPromise = null;
+
+const ensureBotReady = async (req, res, next) => {
+    if (req.path === '/health') return next();
+    
+    try {
+        if (bot.isReady()) {
+            return next();
+        }
+        if (!botReadyPromise) {
+            botReadyPromise = login().then(() => {
+                console.log('Discord bot is ready in serverless!');
+            });
+        }
+        await botReadyPromise;
+        next();
+    } catch (err) {
+        console.error('Failed to init bot:', err);
+        return res.status(503).json({ error: 'Service initializing failed' });
+    }
+};
+
+app.use(ensureBotReady);
+
 app.get('/health', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
@@ -35,24 +59,6 @@ app.use('/api/tts', ttsRoutes);
 app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(500).send('Something broke!');
-});
-
-// Ensure Discord bot is logged in before handling requests
-let botReady = false;
-
-login().then(() => {
-    botReady = true;
-    console.log('Discord bot is ready');
-}).catch(err => {
-    console.error('Failed to login to Discord:', err);
-});
-
-// Middleware to check if bot is ready
-app.use((req, res, next) => {
-    if (!botReady && req.path !== '/health') {
-        return res.status(503).json({ error: 'Service initializing, please try again' });
-    }
-    next();
 });
 
 export default app;
