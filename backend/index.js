@@ -8,8 +8,16 @@ import rssRoutes from './src/routes/rss.js';
 import ttsRoutes from './src/routes/tts.js';
 import { getProjection } from './src/projections/state.js';
 
+import mongoose from 'mongoose';
+import { Blog } from './src/models/Blog.js';
+
 dotenv.config();
 
+if (process.env.MONGO_URI) {
+    mongoose.connect(process.env.MONGO_URI)
+        .then(() => console.log('Connected to MongoDB'))
+        .catch(err => console.error('MongoDB connection error:', err));
+}
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
@@ -31,6 +39,34 @@ app.get('/state', async (req, res) => {
 app.use('/posts', blogRoutes);
 app.use('/', rssRoutes);
 app.use('/api/tts', ttsRoutes);
+
+app.post('/upsert', async (req, res) => {
+    try {
+        const state = await getProjection();
+        const posts = state.blogPosts || {};
+        
+        let upsertedCount = 0;
+        for (const slug of Object.keys(posts)) {
+            const post = posts[slug];
+            let cleanTitle = post.title || '';
+            if (cleanTitle.startsWith('#')) {
+                cleanTitle = cleanTitle.replace(/^#\s*/, '').trim();
+            }
+            
+            await Blog.findOneAndUpdate(
+                { title: cleanTitle },
+                { $setOnInsert: { reactionCount: 0 } },
+                { upsert: true, new: true }
+            );
+            upsertedCount++;
+        }
+        
+        res.json({ success: true, message: `Upserted ${upsertedCount} blogs.` });
+    } catch (error) {
+        console.error('Upsert Error:', error);
+        res.status(500).json({ error: 'Failed to upsert blogs to DB' });
+    }
+});
 
 app.use((err, req, res, next) => {
     console.error(err.stack);
