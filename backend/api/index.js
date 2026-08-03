@@ -7,8 +7,23 @@ import blogRoutes from '../src/routes/blogs.js';
 import rssRoutes from '../src/routes/rss.js';
 import ttsRoutes from '../src/routes/tts.js';
 import { getProjection } from '../src/projections/state.js';
+import mongoose from 'mongoose';
+import { Blog } from '../src/models/Blog.js';
 
 dotenv.config();
+
+if (process.env.MONGO_URI) {
+    mongoose.connect(process.env.MONGO_URI)
+        .then(async () => {
+            console.log('Connected to MongoDB in serverless!');
+            try {
+                await Blog.syncIndexes();
+            } catch (indexErr) {
+                console.error('Error syncing indexes:', indexErr);
+            }
+        })
+        .catch(err => console.error('MongoDB connection error:', err));
+}
 
 const app = express();
 app.use(cors());
