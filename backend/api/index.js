@@ -54,7 +54,7 @@ app.get('/state', async (req, res) => {
 
 app.use('/posts', blogRoutes);
 app.use('/', rssRoutes);
-app.use('/api/tts', ttsRoutes);
+app.use('/tts', ttsRoutes);
 
 app.use((err, req, res, next) => {
     console.error(err.stack);

@@ -52,7 +52,7 @@ const BlogPost = ({ slug, onBack }) => {
         }
 
         const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
-        const audioUrl = `${baseUrl}/api/tts/${post.slug}`;
+        const audioUrl = `${baseUrl}/tts/${post.slug}`;
         
         const audio = new Audio(audioUrl);
         

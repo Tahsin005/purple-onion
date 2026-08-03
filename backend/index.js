@@ -46,7 +46,7 @@ app.get('/state', async (req, res) => {
 
 app.use('/posts', blogRoutes);
 app.use('/', rssRoutes);
-app.use('/api/tts', ttsRoutes);
+app.use('/tts', ttsRoutes);
 
 app.post('/upsert', async (req, res) => {
     try {
