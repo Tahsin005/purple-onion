@@ -7,41 +7,14 @@ import BlogList from './components/BlogList';
 import BlogPost from './components/BlogPost';
 import './styles/global.css';
 
-const AmbientBackground = () => (
-  <div style={{
-    position: 'fixed', inset: 0, overflow: 'hidden',
-    pointerEvents: 'none', zIndex: -1, mixBlendMode: 'screen'
-  }}>
-    <div className="animate-blob" style={{
-      position: 'absolute', top: '-10%', left: '-10%',
-      width: 'min(60vw, 800px)', height: 'min(60vw, 800px)',
-      background: 'hsl(272 80% 55% / 0.20)',
-      borderRadius: '50%', filter: 'blur(150px)'
-    }} />
-    <div className="animate-blob" style={{
-      position: 'absolute', top: '20%', right: '-10%',
-      width: 'min(50vw, 600px)', height: 'min(50vw, 600px)',
-      background: 'hsl(285 85% 65% / 0.20)',
-      borderRadius: '50%', filter: 'blur(140px)', animationDelay: '2s'
-    }} />
-    <div className="animate-blob" style={{
-      position: 'absolute', bottom: '-20%', left: '20%',
-      width: 'min(55vw, 700px)', height: 'min(55vw, 700px)',
-      background: 'rgba(59, 130, 246, 0.15)',
-      borderRadius: '50%', filter: 'blur(160px)', animationDelay: '4s'
-    }} />
-  </div>
-);
+// Ambient background removed for brutalist design
 
 const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) => (
   <header style={{
     position: 'sticky', top: 0, zIndex: 50,
     padding: '0 1.5rem',
-    background: 'rgba(255,255,255,0.02)',
-    backdropFilter: 'blur(50px)',
-    WebkitBackdropFilter: 'blur(50px)',
-    borderBottom: '1px solid rgba(255,255,255,0.07)',
-    boxShadow: 'inset 0 -1px 0 rgba(255,255,255,0.04)',
+    background: 'hsl(var(--card))',
+    borderBottom: 'var(--border-width) solid hsl(var(--border))',
   }}>
     <div style={{
       maxWidth: '1152px', margin: '0 auto',
@@ -58,16 +31,10 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
             display: 'flex', alignItems: 'center', gap: '0',
           }}
         >
-          <span style={{ background: 'var(--gradient-primary)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Purple</span>
-          <span style={{ color: 'hsl(var(--foreground))' }}>Onion</span>
+          <span style={{ color: 'hsl(var(--primary))' }}>PURPLE</span>
+          <span style={{ color: 'hsl(var(--foreground))' }}>ONION</span>
           <span style={{ color: 'hsl(var(--muted-foreground))' }}>.sh</span>
         </button>
-        <span style={{
-          fontFamily: 'var(--font-mono)', fontSize: '0.65rem',
-          color: 'hsl(var(--muted-foreground))', letterSpacing: '0.04em'
-        }} className="hide-on-mobile">
-          [root@engine]:/var/log/dev$ _
-        </span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -128,15 +95,16 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
               fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 600,
-              color: 'hsl(var(--primary))',
-              padding: '0.4rem 0.9rem', borderRadius: '99px',
-              border: '1px solid hsl(var(--primary) / 0.3)',
-              background: 'hsl(var(--primary) / 0.08)',
+              color: 'hsl(var(--foreground))',
+              padding: '0.4rem 0.9rem', borderRadius: '0',
+              border: 'var(--border-width) solid hsl(var(--border))',
+              background: 'hsl(var(--secondary))',
+              boxShadow: '2px 2px 0px hsl(var(--border))',
               cursor: 'pointer',
-              transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
+              transition: 'all 0.2s',
             }}
           >
-            {'> ./install.sh'}
+            {'INSTALL'}
           </button>
         )}
       </div>
@@ -152,16 +120,17 @@ const HeroBanner = () => (
   }}>
     <div style={{
       display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-      padding: '0.35rem 1rem', borderRadius: '99px',
-      background: 'hsl(var(--primary) / 0.1)',
-      border: '1px solid hsl(var(--primary) / 0.25)',
+      padding: '0.35rem 1rem', borderRadius: '0',
+      background: 'hsl(var(--secondary))',
+      border: 'var(--border-width) solid hsl(var(--border))',
+      boxShadow: '4px 4px 0px hsl(var(--border))',
       marginBottom: '1.5rem',
     }}>
-      <Rss size={12} style={{ color: 'hsl(var(--primary))' }} />
+      <Rss size={12} style={{ color: 'hsl(var(--foreground))' }} />
       <span style={{
-        fontFamily: 'var(--font-display)', fontSize: '11px', fontWeight: 500,
-        letterSpacing: '0.15em', textTransform: 'uppercase',
-        color: 'hsl(var(--primary))',
+        fontFamily: 'var(--font-display)', fontSize: '12px', fontWeight: 800,
+        letterSpacing: '0.1em',
+        color: 'hsl(var(--foreground))',
       }}>Engineering Blog</span>
     </div>
     <h1 style={{
@@ -172,10 +141,10 @@ const HeroBanner = () => (
       lineHeight: 1.1,
       marginBottom: '1.25rem',
     }}>
-      <span style={{ color: 'hsl(var(--foreground))' }}>Peeling back </span>
-      <span style={{ background: 'var(--gradient-primary)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>software</span>
+      <span style={{ color: 'hsl(var(--foreground))' }}>PEELING BACK </span>
+      <span style={{ color: 'hsl(var(--primary))', textShadow: '4px 4px 0px hsl(var(--border))' }}>SOFTWARE</span>
       <br />
-      <span style={{ color: 'hsl(var(--foreground) / 0.5)' }}>engineering.</span>
+      <span style={{ color: 'hsl(var(--foreground))' }}>ENGINEERING.</span>
     </h1>
     <p style={{
       fontFamily: 'var(--font-display)', fontSize: 'clamp(1rem, 2vw, 1.2rem)',
@@ -190,7 +159,8 @@ const HeroBanner = () => (
 const Footer = () => (
   <footer style={{
     marginTop: 'auto',
-    borderTop: '1px solid rgba(255,255,255,0.06)',
+    borderTop: 'var(--border-width) solid hsl(var(--border))',
+    background: 'hsl(var(--card))',
     padding: '2.5rem 1.5rem',
     textAlign: 'center',
   }}>
@@ -321,8 +291,6 @@ const App = () => {
         <meta name="description" content="Peeling back software engineering, one layer at a time." />
       </Helmet>
 
-      <div className="noise-overlay" />
-      <AmbientBackground />
 
       <div className="app-container">
         {!isOnline && (

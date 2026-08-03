@@ -1,36 +1,34 @@
 :root {
-  --background:          248 50% 6%;
-  --foreground:          220 25% 92%;
-  --card:                246 45% 12%;
-  --card-foreground:     220 25% 92%;
-  --popover:             246 45% 12%;
-  --popover-foreground:  220 25% 92%;
-  --primary:             272 80% 55%;
-  --primary-foreground:  248 50% 6%;
-  --secondary:           246 35% 18%;
-  --secondary-foreground:220 25% 92%;
-  --muted:               246 35% 18%;
-  --muted-foreground:    228 15% 55%;
-  --accent:              272 80% 55%;
-  --accent-foreground:   248 50% 6%;
-  --accent-2:            285 85% 65%;
-  --accent-3:            258 90% 70%;
-  --success:             160 84% 39%;
-  --destructive:         0 85% 60%;
-  --border:              255 30% 30%;
-  --input:               246 35% 18%;
-  --ring:                272 80% 55%;
-  --radius:              0.75rem;
-  --code-bg:             250 45% 8%;
+  --background:          40 100% 97%; /* Cream/off-white */
+  --foreground:          0 0% 0%;     /* Black */
+  --card:                0 0% 100%;   /* White */
+  --card-foreground:     0 0% 0%;
+  --popover:             0 0% 100%;
+  --popover-foreground:  0 0% 0%;
+  --primary:             272 80% 60%; /* Bright Purple */
+  --primary-foreground:  0 0% 100%;
+  --secondary:           45 100% 50%; /* Yellow */
+  --secondary-foreground:0 0% 0%;
+  --muted:               0 0% 90%;
+  --muted-foreground:    0 0% 40%;
+  --accent:              320 100% 60%; /* Pink */
+  --accent-foreground:   0 0% 100%;
+  --success:             140 100% 40%; /* Green */
+  --destructive:         0 100% 50%;   /* Red */
+  --border:              0 0% 0%;      /* Black borders */
+  --input:               0 0% 100%;
+  --ring:                0 0% 0%;
+  --radius:              0px;          /* Sharp corners */
+  --code-bg:             0 0% 10%;     /* Dark for code */
 
-  --gradient-primary: linear-gradient(135deg, hsl(272 80% 55%), hsl(258 90% 70%));
-  --gradient-glow:    radial-gradient(circle at center, hsl(272 80% 55% / 0.3), transparent 70%);
-  --shadow-glow:      0 0 30px hsl(272 80% 55% / 0.25);
-  --shadow-code:      0 4px 20px hsl(250 40% 6% / 0.8);
+  --shadow-brutal:       4px 4px 0px hsl(0 0% 0%);
+  --shadow-brutal-lg:    8px 8px 0px hsl(0 0% 0%);
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body:    'Inter', sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body:    'Space Grotesk', system-ui, sans-serif;
   --font-mono:    'JetBrains Mono', monospace;
+  
+  --border-width: 3px;
 }
 
 *, *::before, *::after {
@@ -52,106 +50,29 @@ body {
   overflow-x: hidden;
   color: hsl(var(--foreground));
   background-color: hsl(var(--background));
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-color: hsl(var(--background));
-  pointer-events: none;
-  z-index: -2;
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { 
+  background: hsl(var(--background));
+  border-left: var(--border-width) solid hsl(var(--border));
+}
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--primary) / 0.25);
-  border-radius: 20px;
+  background: hsl(var(--primary));
+  border: var(--border-width) solid hsl(var(--border));
 }
-::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: hsl(var(--primary) / 0.25) transparent;
-}
-
-.glass-panel {
-  background:    rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(50px);
-  -webkit-backdrop-filter: blur(50px);
-  border:        1px solid rgba(255, 255, 255, 0.10);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.15),
-    0 8px 32px rgba(0, 0, 0, 0.45);
-  border-radius: 1rem;
-}
-
-.glass-card {
-  background:    rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(60px);
-  -webkit-backdrop-filter: blur(60px);
-  border:        1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.12),
-    0 8px 24px rgba(0, 0, 0, 0.35);
-  border-radius: 1rem;
-  transition:    all 500ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.glass-hover:hover {
-  background:    rgba(255, 255, 255, 0.07);
-  border-color:  rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.25),
-    0 16px 48px rgba(0, 0, 0, 0.55);
-  transform:     translateY(-6px);
-}
-
-.glass-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.glass-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.06) 50%,
-    transparent 60%
-  );
-  transform: translateX(-100%) skewX(-15deg);
-  pointer-events: none;
-}
-
-.glass-shimmer:hover::after {
-  animation: shimmer 0.9s ease forwards;
-}
-
-.gradient-text {
-  background: var(--gradient-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.03;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--secondary)); }
 
 .app-container {
   min-height: 100vh;
@@ -161,81 +82,34 @@ h1, h2, h3, h4 {
   z-index: 2;
 }
 
-@keyframes float {
-  0%   { transform: translateY(0px); }
-  50%  { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
+/* Remove all glassmorphism classes */
+.glass-panel, .glass-card {
+  background: hsl(var(--card));
+  border: var(--border-width) solid hsl(var(--border));
+  box-shadow: var(--shadow-brutal);
+  border-radius: var(--radius);
 }
-.animate-float { animation: float 4s ease-in-out infinite; }
 
-@keyframes marquee {
-  0%   { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+.glass-hover:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: var(--shadow-brutal-lg);
 }
-.animate-marquee { animation: marquee 40s linear infinite; }
-.animate-marquee-reverse { animation: marquee 40s linear infinite reverse; }
 
 @keyframes skeleton-sweep {
   0%   { background-position: -400px 0; }
   100% { background-position:  400px 0; }
 }
+
 .skeleton {
   background: linear-gradient(
     90deg,
-    hsl(var(--card) / 0.6) 25%,
-    hsl(var(--primary) / 0.07) 50%,
-    hsl(var(--card) / 0.6) 75%
+    hsl(var(--muted)) 25%,
+    hsl(var(--card)) 50%,
+    hsl(var(--muted)) 75%
   );
   background-size: 800px 100%;
   animation: skeleton-sweep 1.6s ease-in-out infinite;
-  border-radius: 8px;
-}
-
-@keyframes blob {
-  0%   { transform: translate(0px, 0px) scale(1); }
-  33%  { transform: translate(30px, -50px) scale(1.1); }
-  66%  { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-.animate-blob { animation: blob 15s infinite alternate ease-in-out; }
-
-@keyframes shimmer {
-  0%   { transform: translateX(-100%) skewX(-15deg); }
-  100% { transform: translateX(200%) skewX(-15deg); }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-20px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-.offline-banner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: hsl(var(--destructive) / 0.15);
-  border-bottom: 1px solid hsl(var(--destructive) / 0.3);
-  color: hsl(var(--foreground) / 0.9);
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.offline-icon {
-  font-size: 1rem;
+  border: var(--border-width) solid hsl(var(--border));
 }
 
 @media (max-width: 640px) {
