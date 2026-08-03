@@ -6,6 +6,7 @@ import rehypeHighlight from 'rehype-highlight';
 import { blogApi } from '../services/api';
 import toast from 'react-hot-toast';
 import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw, Play, Pause, Link as LinkIcon, Check, Loader2, Heart } from 'lucide-react';
+import CommentSection from './Comments/CommentSection';
 import './BlogPost.css';
 import 'highlight.js/styles/github-dark.css';
 
@@ -270,6 +271,8 @@ const BlogPost = ({ slug, onBack }) => {
                     </div>
                 )}
             </article>
+
+            <CommentSection slug={slug} />
 
             <button
                 onClick={scrollToTop}

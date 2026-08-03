@@ -1,0 +1,217 @@
+.comment-section-container {
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.comment-section-header {
+    margin-bottom: 2rem;
+}
+
+.comment-section-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.5rem;
+    font-family: var(--font-display);
+    color: hsl(var(--foreground));
+}
+
+.comment-main-form {
+    margin-bottom: 3rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.comment-form-header {
+    display: flex;
+    align-items: center;
+}
+
+.comment-name-input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: hsl(var(--foreground));
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-family: var(--font-sans);
+    outline: none;
+    width: 100%;
+    max-width: 250px;
+    transition: border-color 0.2s;
+}
+
+.comment-name-input:focus,
+.comment-textarea:focus {
+    border-color: hsl(var(--primary) / 0.5);
+}
+
+.comment-textarea {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: hsl(var(--foreground));
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: var(--font-sans);
+    outline: none;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.2s;
+}
+
+.comment-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    align-items: center;
+}
+
+.cancel-reply-btn {
+    background: none;
+    border: none;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+}
+
+.cancel-reply-btn:hover {
+    color: hsl(var(--foreground));
+}
+
+.submit-comment-btn {
+    background: hsl(var(--primary));
+    color: white;
+    border: none;
+    padding: 0.6rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.2s;
+}
+
+.submit-comment-btn:hover:not(:disabled) {
+    background: hsl(var(--primary) / 0.9);
+}
+
+.submit-comment-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.comment-node {
+    display: flex;
+    flex-direction: column;
+}
+
+.comment-content-wrapper {
+    padding: 1.25rem 0;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.comment-author-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.comment-author-name {
+    font-weight: 600;
+    color: hsl(var(--foreground));
+    font-size: 0.95rem;
+}
+
+.comment-owner-badge {
+    font-size: 0.75rem;
+    background: hsl(var(--primary) / 0.15);
+    color: hsl(var(--primary));
+    padding: 0.1rem 0.5rem;
+    border-radius: 99px;
+    font-weight: 500;
+}
+
+.comment-date {
+    font-size: 0.8rem;
+    color: hsl(var(--muted-foreground));
+}
+
+.comment-body {
+    color: hsl(var(--foreground) / 0.9);
+    line-height: 1.6;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    white-space: pre-wrap;
+}
+
+.comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.comment-action-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: hsl(var(--muted-foreground));
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.comment-action-btn:hover {
+    color: hsl(var(--foreground));
+}
+
+.comment-reply-form-container {
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+    margin-left: 2rem;
+}
+
+.comment-children {
+    margin-left: 2rem;
+    padding-left: 1.5rem;
+    border-left: 2px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+.no-comments {
+    text-align: center;
+    padding: 3rem;
+    color: hsl(var(--muted-foreground));
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+}
