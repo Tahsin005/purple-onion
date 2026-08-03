@@ -15,7 +15,15 @@ dotenv.config();
 
 if (process.env.MONGO_URI) {
     mongoose.connect(process.env.MONGO_URI)
-        .then(() => console.log('Connected to MongoDB'))
+        .then(async () => {
+            console.log('Connected to MongoDB');
+            try {
+                await Blog.syncIndexes();
+                console.log('MongoDB indexes synced successfully.');
+            } catch (indexErr) {
+                console.error('Error syncing indexes:', indexErr);
+            }
+        })
         .catch(err => console.error('MongoDB connection error:', err));
 }
 const app = express();
@@ -44,23 +52,17 @@ app.post('/upsert', async (req, res) => {
     try {
         const state = await getProjection();
         const posts = state.blogPosts || {};
-        
+
         let upsertedCount = 0;
         for (const slug of Object.keys(posts)) {
-            const post = posts[slug];
-            let cleanTitle = post.title || '';
-            if (cleanTitle.startsWith('#')) {
-                cleanTitle = cleanTitle.replace(/^#\s*/, '').trim();
-            }
-            
             await Blog.findOneAndUpdate(
-                { title: cleanTitle },
+                { slug: slug },
                 { $setOnInsert: { reactionCount: 0 } },
                 { upsert: true, new: true }
             );
             upsertedCount++;
         }
-        
+
         res.json({ success: true, message: `Upserted ${upsertedCount} blogs.` });
     } catch (error) {
         console.error('Upsert Error:', error);

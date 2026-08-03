@@ -1,10 +1,11 @@
 import mongoose from 'mongoose';
 
 const blogSchema = new mongoose.Schema({
-  title: {
+  slug: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    index: true
   },
   reactionCount: {
     type: Number,

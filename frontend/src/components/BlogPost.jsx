@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { blogApi } from '../services/api';
 import toast from 'react-hot-toast';
-import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw, Play, Pause, Link as LinkIcon, Check, Loader2 } from 'lucide-react';
+import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw, Play, Pause, Link as LinkIcon, Check, Loader2, Heart } from 'lucide-react';
 import './BlogPost.css';
 import 'highlight.js/styles/github-dark.css';
 
@@ -15,6 +15,8 @@ const BlogPost = ({ slug, onBack }) => {
     const [error, setError] = useState(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isAudioLoading, setIsAudioLoading] = useState(false);
+    const [reactionCount, setReactionCount] = useState(0);
+    const [isLiking, setIsLiking] = useState(false);
     const audioRef = useRef(null);
 
     useEffect(() => {
@@ -95,11 +97,27 @@ const BlogPost = ({ slug, onBack }) => {
             setError(null);
             const data = await blogApi.getBySlug(slug);
             setPost(data);
+            setReactionCount(data.reactionCount || 0);
         } catch (err) {
             console.error('Failed to fetch post:', err);
             setError('Failed to load blog post');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleLike = async () => {
+        if (isLiking) return;
+        try {
+            setIsLiking(true);
+            const response = await blogApi.likePost(slug);
+            setReactionCount(response.reactionCount);
+            toast.success('Upvoted!');
+        } catch (error) {
+            console.error('Failed to upvote post:', error);
+            toast.error('Failed to upvote post');
+        } finally {
+            setIsLiking(false);
         }
     };
 
@@ -216,6 +234,10 @@ const BlogPost = ({ slug, onBack }) => {
                         <span className="listen-duration">{getDurationText()}</span>
                     </div>
                     <div className="post-actions-right">
+                        <button className="share-btn" onClick={handleLike} disabled={isLiking} style={{ marginRight: '10px' }}>
+                            <ArrowUp size={16} color={reactionCount > 0 ? "hsl(var(--primary))" : "currentColor"} strokeWidth={reactionCount > 0 ? 3 : 2} />
+                            <span>{reactionCount > 0 ? reactionCount : 'Upvote'}</span>
+                        </button>
                         <button className="share-btn" onClick={handleShare}>
                             <LinkIcon size={16} />
                             <span>Share</span>
