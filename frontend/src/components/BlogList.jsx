@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TriangleAlert, Clock, ArrowRight, RefreshCw } from 'lucide-react';
+import { TriangleAlert, Clock, ArrowRight, RefreshCw, Eye } from 'lucide-react';
 import { blogApi } from '../services/api';
 import './BlogList.css';
 
@@ -124,6 +124,10 @@ const BlogList = ({ onPostClick }) => {
                                     <span className="reading-time">
                                         <Clock size={13} className="meta-icon" />
                                         {post.readingTime} min read
+                                    </span>
+                                    <span className="view-count" style={{ marginLeft: '1rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary, #888)' }}>
+                                        <Eye size={13} className="meta-icon" />
+                                        {post.viewCount || 0} views
                                     </span>
                                 </div>
 

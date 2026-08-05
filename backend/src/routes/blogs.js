@@ -12,6 +12,17 @@ router.get('/', async (req, res) => {
 
         const publishedPosts = posts.filter(post => post.published);
 
+        const blogsDb = await Blog.find({});
+        const blogMap = blogsDb.reduce((acc, blog) => {
+            acc[blog.slug] = blog;
+            return acc;
+        }, {});
+
+        publishedPosts.forEach(post => {
+            post.reactionCount = blogMap[post.slug]?.reactionCount || 0;
+            post.viewCount = blogMap[post.slug]?.viewCount || 0;
+        });
+
         publishedPosts.sort((a, b) =>
             new Date(b.createdAt) - new Date(a.createdAt)
         );
@@ -39,11 +50,17 @@ router.get('/:slug', async (req, res) => {
         }
 
         try {
-            const blogDb = await Blog.findOne({ slug });
+            const blogDb = await Blog.findOneAndUpdate(
+                { slug },
+                { $inc: { viewCount: 1 } },
+                { new: true, upsert: true }
+            );
             post.reactionCount = blogDb ? blogDb.reactionCount : 0;
+            post.viewCount = blogDb ? blogDb.viewCount : 0;
         } catch (dbErr) {
-            console.error('Error fetching reaction count:', dbErr);
+            console.error('Error fetching reaction/view count:', dbErr);
             post.reactionCount = 0;
+            post.viewCount = 0;
         }
 
         res.json(post);

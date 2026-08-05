@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { blogApi } from '../services/api';
 import toast from 'react-hot-toast';
-import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw, Play, Pause, Link as LinkIcon, Check, Loader2, Heart } from 'lucide-react';
+import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw, Play, Pause, Link as LinkIcon, Check, Loader2, Heart, Eye } from 'lucide-react';
 import CommentSection from './Comments/CommentSection';
 import './BlogPost.css';
 import 'highlight.js/styles/github-dark.css';
@@ -203,8 +203,12 @@ const BlogPost = ({ slug, onBack }) => {
 
                     <div className="post-meta-row">
                         <span className="post-reading-time">
-                            <Clock size={13} />
+                            <Clock size={13} style={{ marginRight: '0.35rem' }} />
                             {post.readingTime} min read
+                        </span>
+                        <span className="post-view-count" style={{ marginLeft: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                            <Eye size={13} />
+                            {post.viewCount || 0} views
                         </span>
                     </div>
 
