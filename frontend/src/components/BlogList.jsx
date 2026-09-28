@@ -37,12 +37,12 @@ const BlogList = ({ onPostClick }) => {
         return (
             <div className="blog-list">
                 <div className="section-label">
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'hsl(var(--primary))', display: 'inline-block' }} />
+                    <span className="section-label-dot" />
                     All Posts
                 </div>
                 <div className="blog-grid">
                     {[1, 2, 3, 4, 5, 6].map(i => (
-                        <div key={i} className="skeleton-card">
+                        <div key={i} className="skeleton-card glass-card">
                             <div className="sk-line skeleton skeleton-img" />
                             <div className="skeleton-body">
                                 <div className="sk-line skeleton" style={{ height: '1.1rem', width: '85%' }} />
@@ -60,7 +60,7 @@ const BlogList = ({ onPostClick }) => {
     if (error) {
         return (
             <div className="blog-list">
-                <div className="error-state">
+                <div className="error-state glass-panel">
                     <div className="error-icon-container">
                         <TriangleAlert size={56} strokeWidth={1.5} />
                     </div>
@@ -77,7 +77,7 @@ const BlogList = ({ onPostClick }) => {
     if (posts.length === 0) {
         return (
             <div className="blog-list">
-                <div className="empty-state">
+                <div className="empty-state glass-panel">
                     <span className="empty-icon">📝</span>
                     <h2>No posts yet</h2>
                     <p>Start writing by posting in your Discord blog channel!</p>
@@ -89,7 +89,7 @@ const BlogList = ({ onPostClick }) => {
     return (
         <div className="blog-list">
             <div className="section-label">
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'hsl(var(--primary))', display: 'inline-block' }} />
+                <span className="section-label-dot" />
                 {posts.length} {posts.length === 1 ? 'Post' : 'Posts'}
             </div>
             <div className="blog-grid">
@@ -102,7 +102,7 @@ const BlogList = ({ onPostClick }) => {
                     return (
                         <article
                             key={post.slug}
-                            className="blog-card"
+                            className="blog-card glass-card glass-shimmer glass-hover"
                             onClick={() => onPostClick(post.slug)}
                             role="button"
                             tabIndex={0}
@@ -125,7 +125,7 @@ const BlogList = ({ onPostClick }) => {
                                         <Clock size={13} className="meta-icon" />
                                         {post.readingTime} min read
                                     </span>
-                                    <span className="view-count" style={{ marginLeft: '1rem', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary, #888)' }}>
+                                    <span className="view-count" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'hsl(var(--muted-foreground))' }}>
                                         <Eye size={13} className="meta-icon" />
                                         {post.viewCount || 0} views
                                     </span>
@@ -144,7 +144,7 @@ const BlogList = ({ onPostClick }) => {
                                 )}
 
                                 <span className="read-more-link">
-                                    Read article <ArrowRight size={13} />
+                                    Read article <ArrowRight size={13} className="arrow-icon" />
                                 </span>
                             </div>
                         </article>

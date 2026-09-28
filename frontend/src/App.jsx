@@ -1,27 +1,59 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
-import { Github, Linkedin, Rss, ArrowRight } from 'lucide-react';
+import { Github, Linkedin, Rss } from 'lucide-react';
 import { Toaster } from 'react-hot-toast';
 import BlogList from './components/BlogList';
 import BlogPost from './components/BlogPost';
 import './styles/global.css';
 
-// Ambient background removed for brutalist design
+const AmbientBackground = () => (
+  <div style={{
+    position: 'fixed', inset: 0, overflow: 'hidden',
+    pointerEvents: 'none', zIndex: -1,
+  }}>
+
+    <div className="animate-blob" style={{
+      position: 'absolute', top: '-10%', left: '-10%',
+      width: 'min(60vw, 800px)', height: 'min(60vw, 800px)',
+      background: 'hsl(var(--primary) / 0.16)',
+      borderRadius: '50%', filter: 'blur(150px)'
+    }} />
+
+
+    <div className="animate-blob" style={{
+      position: 'absolute', top: '20%', right: '-10%',
+      width: 'min(50vw, 600px)', height: 'min(50vw, 600px)',
+      background: 'hsl(var(--accent) / 0.16)',
+      borderRadius: '50%', filter: 'blur(140px)', animationDelay: '2s'
+    }} />
+
+
+    <div className="animate-blob" style={{
+      position: 'absolute', bottom: '-20%', left: '20%',
+      width: 'min(55vw, 700px)', height: 'min(55vw, 700px)',
+      background: 'hsl(var(--secondary) / 0.14)',
+      borderRadius: '50%', filter: 'blur(160px)', animationDelay: '4s'
+    }} />
+  </div>
+);
 
 const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) => (
   <header style={{
     position: 'sticky', top: 0, zIndex: 50,
     padding: '0 1.5rem',
-    background: 'hsl(var(--card))',
-    borderBottom: 'var(--border-width) solid hsl(var(--border))',
+    background: 'rgba(255, 255, 255, 0.72)',
+    backdropFilter: 'blur(50px)',
+    WebkitBackdropFilter: 'blur(50px)',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.85)',
+    boxShadow: 'inset 0 -1px 0 rgba(255, 255, 255, 0.5), 0 4px 20px rgba(0, 0, 0, 0.04)',
   }}>
     <div style={{
       maxWidth: '1152px', margin: '0 auto',
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       height: '64px', gap: '1rem'
     }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
         <button
           onClick={onTitleClick}
           style={{
@@ -31,8 +63,13 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
             display: 'flex', alignItems: 'center', gap: '0',
           }}
         >
-          <span style={{ color: 'hsl(var(--primary))' }}>PURPLE</span>
-          <span style={{ color: 'hsl(var(--foreground))' }}>ONION</span>
+          <span style={{
+            background: 'var(--gradient-primary)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text'
+          }}>Purple</span>
+          <span style={{ color: 'hsl(var(--foreground))' }}>Onion</span>
           <span style={{ color: 'hsl(var(--muted-foreground))' }}>.sh</span>
         </button>
       </div>
@@ -44,21 +81,28 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
             display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
             fontFamily: 'var(--font-display)', fontSize: '0.8rem', fontWeight: 500,
             color: 'hsl(var(--muted-foreground))',
-            padding: '0.4rem 0.9rem', borderRadius: '99px',
-            border: '1px solid rgba(255,255,255,0.08)',
-            background: 'rgba(255,255,255,0.03)',
+            padding: '0.45rem 1rem', borderRadius: '99px',
+            border: '1px solid rgba(255, 255, 255, 0.85)',
+            background: 'rgba(255, 255, 255, 0.55)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.03)',
             textDecoration: 'none',
             transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
           }}
           onMouseEnter={e => {
             e.currentTarget.style.color = 'hsl(var(--foreground))';
-            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)';
-            e.currentTarget.style.background = 'rgba(255,255,255,0.07)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 1)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.85)';
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = 'inset 0 1px 1px rgba(255, 255, 255, 1), 0 6px 16px rgba(0, 0, 0, 0.06)';
           }}
           onMouseLeave={e => {
             e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
-            e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.85)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.55)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.03)';
           }}
         >
           <Github size={14} /> <span className="hide-on-mobile">GitHub</span>
@@ -69,21 +113,28 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
             display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
             fontFamily: 'var(--font-display)', fontSize: '0.8rem', fontWeight: 500,
             color: 'hsl(var(--muted-foreground))',
-            padding: '0.4rem 0.9rem', borderRadius: '99px',
-            border: '1px solid rgba(255,255,255,0.08)',
-            background: 'rgba(255,255,255,0.03)',
+            padding: '0.45rem 1rem', borderRadius: '99px',
+            border: '1px solid rgba(255, 255, 255, 0.85)',
+            background: 'rgba(255, 255, 255, 0.55)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.03)',
             textDecoration: 'none',
             transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
           }}
           onMouseEnter={e => {
             e.currentTarget.style.color = 'hsl(var(--foreground))';
-            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)';
-            e.currentTarget.style.background = 'rgba(255,255,255,0.07)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 1)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.85)';
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = 'inset 0 1px 1px rgba(255, 255, 255, 1), 0 6px 16px rgba(0, 0, 0, 0.06)';
           }}
           onMouseLeave={e => {
             e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
-            e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.85)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.55)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.03)';
           }}
         >
           <Linkedin size={14} /> <span className="hide-on-mobile">LinkedIn</span>
@@ -95,16 +146,28 @@ const Header = ({ onTitleClick, deferredPrompt, isInstalled, onInstallClick }) =
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
               fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 600,
-              color: 'hsl(var(--foreground))',
-              padding: '0.4rem 0.9rem', borderRadius: '0',
-              border: 'var(--border-width) solid hsl(var(--border))',
-              background: 'hsl(var(--secondary))',
-              boxShadow: '2px 2px 0px hsl(var(--border))',
+              color: 'hsl(var(--primary))',
+              padding: '0.45rem 1rem', borderRadius: '99px',
+              border: '1px solid hsl(var(--primary) / 0.3)',
+              background: 'hsl(var(--primary) / 0.08)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 10px hsl(var(--primary) / 0.15)',
               cursor: 'pointer',
-              transition: 'all 0.2s',
+              transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.background = 'hsl(var(--primary) / 0.15)';
+              e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)';
+              e.currentTarget.style.transform = 'translateY(-2px)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';
+              e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.3)';
+              e.currentTarget.style.transform = 'translateY(0)';
             }}
           >
-            {'INSTALL'}
+            {'> ./install.sh'}
           </button>
         )}
       </div>
@@ -120,17 +183,19 @@ const HeroBanner = () => (
   }}>
     <div style={{
       display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-      padding: '0.35rem 1rem', borderRadius: '0',
-      background: 'hsl(var(--secondary))',
-      border: 'var(--border-width) solid hsl(var(--border))',
-      boxShadow: '4px 4px 0px hsl(var(--border))',
+      padding: '0.35rem 1rem', borderRadius: '99px',
+      background: 'rgba(255, 255, 255, 0.65)',
+      border: '1px solid rgba(255, 255, 255, 0.85)',
+      boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(0, 0, 0, 0.03)',
+      backdropFilter: 'blur(20px)',
+      WebkitBackdropFilter: 'blur(20px)',
       marginBottom: '1.5rem',
     }}>
-      <Rss size={12} style={{ color: 'hsl(var(--foreground))' }} />
+      <Rss size={12} style={{ color: 'hsl(var(--primary))' }} />
       <span style={{
-        fontFamily: 'var(--font-display)', fontSize: '12px', fontWeight: 800,
-        letterSpacing: '0.1em',
-        color: 'hsl(var(--foreground))',
+        fontFamily: 'var(--font-display)', fontSize: '11px', fontWeight: 600,
+        letterSpacing: '0.15em',
+        color: 'hsl(var(--primary))',
       }}>Engineering Blog</span>
     </div>
     <h1 style={{
@@ -141,10 +206,15 @@ const HeroBanner = () => (
       lineHeight: 1.1,
       marginBottom: '1.25rem',
     }}>
-      <span style={{ color: 'hsl(var(--foreground))' }}>PEELING BACK </span>
-      <span style={{ color: 'hsl(var(--primary))', textShadow: '4px 4px 0px hsl(var(--border))' }}>SOFTWARE</span>
+      <span style={{ color: 'hsl(var(--foreground))' }}>Peeling back </span>
+      <span style={{
+        background: 'var(--gradient-primary)',
+        WebkitBackgroundClip: 'text',
+        WebkitTextFillColor: 'transparent',
+        backgroundClip: 'text',
+      }}>software</span>
       <br />
-      <span style={{ color: 'hsl(var(--foreground))' }}>ENGINEERING.</span>
+      <span style={{ color: 'hsl(var(--foreground) / 0.5)' }}>engineering.</span>
     </h1>
     <p style={{
       fontFamily: 'var(--font-display)', fontSize: 'clamp(1rem, 2vw, 1.2rem)',
@@ -159,8 +229,10 @@ const HeroBanner = () => (
 const Footer = () => (
   <footer style={{
     marginTop: 'auto',
-    borderTop: 'var(--border-width) solid hsl(var(--border))',
-    background: 'hsl(var(--card))',
+    borderTop: '1px solid rgba(255, 255, 255, 0.85)',
+    background: 'rgba(255, 255, 255, 0.45)',
+    backdropFilter: 'blur(30px)',
+    WebkitBackdropFilter: 'blur(30px)',
     padding: '2.5rem 1.5rem',
     textAlign: 'center',
   }}>
@@ -169,22 +241,29 @@ const Footer = () => (
         href="https://github.com/Tahsin005" target="_blank" rel="noopener noreferrer"
         style={{
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          width: '36px', height: '36px', borderRadius: '10px',
-          border: '1px solid rgba(255,255,255,0.08)',
-          background: 'rgba(255,255,255,0.03)',
+          width: '38px', height: '38px', borderRadius: '12px',
+          border: '1px solid rgba(255, 255, 255, 0.85)',
+          background: 'rgba(255, 255, 255, 0.55)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.03)',
           color: 'hsl(var(--muted-foreground))',
           textDecoration: 'none',
           transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
         }}
         onMouseEnter={e => {
           e.currentTarget.style.color = 'hsl(var(--foreground))';
-          e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)';
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.85)';
+          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 1)';
+          e.currentTarget.style.transform = 'translateY(-2px)';
+          e.currentTarget.style.boxShadow = 'inset 0 1px 1px rgba(255, 255, 255, 1), 0 6px 16px rgba(0, 0, 0, 0.06)';
         }}
         onMouseLeave={e => {
           e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-          e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.55)';
+          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.85)';
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.03)';
         }}
       >
         <Github size={16} />
@@ -193,22 +272,29 @@ const Footer = () => (
         href="https://www.linkedin.com/in/md-tahsin-ferdous/" target="_blank" rel="noopener noreferrer"
         style={{
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          width: '36px', height: '36px', borderRadius: '10px',
-          border: '1px solid rgba(255,255,255,0.08)',
-          background: 'rgba(255,255,255,0.03)',
+          width: '38px', height: '38px', borderRadius: '12px',
+          border: '1px solid rgba(255, 255, 255, 0.85)',
+          background: 'rgba(255, 255, 255, 0.55)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.03)',
           color: 'hsl(var(--muted-foreground))',
           textDecoration: 'none',
           transition: 'all 300ms cubic-bezier(0.4,0,0.2,1)',
         }}
         onMouseEnter={e => {
           e.currentTarget.style.color = 'hsl(var(--foreground))';
-          e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)';
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.85)';
+          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 1)';
+          e.currentTarget.style.transform = 'translateY(-2px)';
+          e.currentTarget.style.boxShadow = 'inset 0 1px 1px rgba(255, 255, 255, 1), 0 6px 16px rgba(0, 0, 0, 0.06)';
         }}
         onMouseLeave={e => {
           e.currentTarget.style.color = 'hsl(var(--muted-foreground))';
-          e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.55)';
+          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.85)';
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = 'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.03)';
         }}
       >
         <Linkedin size={16} />
@@ -273,16 +359,19 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      <Toaster 
+      <Toaster
         position="top-center"
         toastOptions={{
           style: {
-            background: 'rgba(25, 25, 25, 0.95)',
-            color: '#fff',
-            backdropFilter: 'blur(10px)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            fontFamily: 'var(--font-sans)',
-            fontSize: '0.9rem'
+            background: 'rgba(255, 255, 255, 0.85)',
+            color: 'hsl(var(--foreground))',
+            backdropFilter: 'blur(20px)',
+            border: '1px solid rgba(255, 255, 255, 0.95)',
+            boxShadow: 'inset 0 1.5px 1px rgba(255, 255, 255, 1), 0 8px 30px rgba(0, 0, 0, 0.08)',
+            fontFamily: 'var(--font-display)',
+            fontSize: '0.9rem',
+            borderRadius: '99px',
+            fontWeight: 500,
           }
         }}
       />
@@ -291,6 +380,8 @@ const App = () => {
         <meta name="description" content="Peeling back software engineering, one layer at a time." />
       </Helmet>
 
+      <div className="noise-overlay" />
+      <AmbientBackground />
 
       <div className="app-container">
         {!isOnline && (

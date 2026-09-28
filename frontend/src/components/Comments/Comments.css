@@ -1,7 +1,7 @@
 .comment-section-container {
     margin-top: 4rem;
     padding-top: 3rem;
-    border-top: var(--border-width) solid hsl(var(--border));
+    border-top: 1px solid rgba(255, 255, 255, 0.85);
 }
 
 .comment-section-header {
@@ -12,20 +12,21 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     font-family: var(--font-display);
-    font-weight: 800;
+    font-weight: 700;
     color: hsl(var(--foreground));
-    text-transform: uppercase;
 }
 
 .comment-main-form {
     margin-bottom: 3rem;
-    background: hsl(var(--card));
-    border: var(--border-width) solid hsl(var(--border));
-    border-radius: 0;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(50px);
+    -webkit-backdrop-filter: blur(50px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 1rem;
     padding: 1.5rem;
-    box-shadow: var(--shadow-brutal);
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.95), 0 8px 30px rgba(0, 0, 0, 0.04);
 }
 
 .comment-form {
@@ -40,104 +41,100 @@
 }
 
 .comment-name-input {
-    background: hsl(var(--background));
-    border: var(--border-width) solid hsl(var(--border));
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(0, 0, 0, 0.08);
     color: hsl(var(--foreground));
-    padding: 0.6rem 1rem;
-    border-radius: 0;
+    padding: 0.65rem 1.1rem;
+    border-radius: 0.75rem;
     font-size: 0.9rem;
-    font-family: var(--font-mono);
-    font-weight: bold;
+    font-family: var(--font-display);
+    font-weight: 600;
     outline: none;
     width: 100%;
     max-width: 250px;
-    transition: all 0.2s;
-    box-shadow: 2px 2px 0px hsl(var(--border));
+    transition: all 0.25s;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .comment-name-input:focus,
 .comment-textarea:focus {
-    box-shadow: 4px 4px 0px hsl(var(--primary));
-    transform: translate(-2px, -2px);
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+    background: rgba(255, 255, 255, 0.95);
 }
 
 .comment-textarea {
-    background: hsl(var(--background));
-    border: var(--border-width) solid hsl(var(--border));
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(0, 0, 0, 0.08);
     color: hsl(var(--foreground));
     padding: 1rem;
-    border-radius: 0;
+    border-radius: 0.75rem;
     font-size: 0.95rem;
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
     outline: none;
     resize: vertical;
-    min-height: 80px;
-    transition: all 0.2s;
-    box-shadow: 2px 2px 0px hsl(var(--border));
+    min-height: 90px;
+    transition: all 0.25s;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .comment-form-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 1rem;
+    gap: 0.75rem;
     align-items: center;
 }
 
 .cancel-reply-btn {
-    background: hsl(var(--card));
-    border: var(--border-width) solid hsl(var(--border));
-    color: hsl(var(--foreground));
-    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: hsl(var(--muted-foreground));
     font-family: var(--font-display);
-    font-weight: 800;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
     cursor: pointer;
-    padding: 0.5rem 1rem;
-    box-shadow: 2px 2px 0px hsl(var(--border));
+    padding: 0.55rem 1.1rem;
+    border-radius: 99px;
+    transition: all 0.2s;
 }
 
 .cancel-reply-btn:hover {
-    background: hsl(var(--muted));
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0px hsl(var(--border));
+    background: rgba(255, 255, 255, 0.9);
+    color: hsl(var(--foreground));
 }
 
 .submit-comment-btn {
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
-    border: var(--border-width) solid hsl(var(--border));
-    padding: 0.6rem 1.25rem;
-    border-radius: 0;
-    font-size: 0.9rem;
+    border: none;
+    padding: 0.6rem 1.35rem;
+    border-radius: 99px;
     font-family: var(--font-display);
-    font-weight: 800;
-    text-transform: uppercase;
+    font-size: 0.875rem;
+    font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.2s;
-    box-shadow: 2px 2px 0px hsl(var(--border));
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 16px hsl(var(--primary) / 0.25);
 }
 
 .submit-comment-btn:hover:not(:disabled) {
-    background: hsl(var(--secondary));
-    color: hsl(var(--secondary-foreground));
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0px hsl(var(--border));
+    background: hsl(var(--primary) / 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px hsl(var(--primary) / 0.35);
 }
 
 .submit-comment-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
 }
 
 .comments-list {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.25rem;
 }
 
 .comment-node {
@@ -146,11 +143,19 @@
 }
 
 .comment-content-wrapper {
-    padding: 1.25rem;
-    background: hsl(var(--card));
-    border: var(--border-width) solid hsl(var(--border));
-    box-shadow: 4px 4px 0px hsl(var(--border));
-    margin-bottom: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 1rem;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.02);
+    transition: all 0.3s;
+}
+
+.comment-content-wrapper:hover {
+    background: rgba(255, 255, 255, 0.75);
+    border-color: rgba(255, 255, 255, 1);
 }
 
 .comment-header {
@@ -158,8 +163,6 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 0.5rem;
-    border-bottom: 2px solid hsl(var(--border));
-    padding-bottom: 0.5rem;
 }
 
 .comment-author-info {
@@ -169,90 +172,91 @@
 }
 
 .comment-author-name {
-    font-weight: 800;
-    color: hsl(var(--foreground));
-    font-size: 1rem;
     font-family: var(--font-display);
+    font-weight: 700;
+    color: hsl(var(--foreground));
+    font-size: 0.95rem;
 }
 
 .comment-owner-badge {
-    font-size: 0.7rem;
-    background: hsl(var(--secondary));
-    color: hsl(var(--foreground));
-    padding: 0.1rem 0.5rem;
-    border: 2px solid hsl(var(--border));
-    font-weight: 800;
-    text-transform: uppercase;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+    padding: 0.15rem 0.55rem;
+    border-radius: 99px;
+    font-weight: 600;
+    border: 1px solid hsl(var(--primary) / 0.2);
 }
 
 .comment-date {
+    font-family: var(--font-body);
     font-size: 0.8rem;
     color: hsl(var(--muted-foreground));
-    font-weight: bold;
-    font-family: var(--font-mono);
 }
 
 .comment-body {
-    color: hsl(var(--foreground));
-    line-height: 1.6;
+    font-family: var(--font-body);
+    color: hsl(var(--foreground) / 0.88);
+    line-height: 1.65;
     font-size: 0.95rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
     white-space: pre-wrap;
 }
 
 .comment-actions {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
 }
 
 .comment-action-btn {
-    background: hsl(var(--card));
-    border: 2px solid hsl(var(--border));
-    padding: 0.3rem 0.6rem;
-    color: hsl(var(--foreground));
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    padding: 0.35rem 0.75rem;
+    border-radius: 99px;
+    color: hsl(var(--muted-foreground));
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.8rem;
     font-family: var(--font-display);
-    font-weight: 800;
-    text-transform: uppercase;
+    font-size: 0.8rem;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
-    box-shadow: 2px 2px 0px hsl(var(--border));
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
 }
 
 .comment-action-btn:hover {
-    background: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0px hsl(var(--border));
+    background: rgba(255, 255, 255, 0.95);
+    color: hsl(var(--primary));
+    transform: translateY(-1px);
 }
 
 .comment-reply-form-container {
-    margin-top: 0.5rem;
-    margin-bottom: 1.5rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
     margin-left: 2rem;
 }
 
 .comment-children {
     margin-left: 2rem;
     padding-left: 1.5rem;
-    border-left: 4px solid hsl(var(--border));
+    border-left: 2px solid hsl(var(--primary) / 0.2);
     display: flex;
     flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
 }
 
-.no-comments {
+.no-comments,
+.comments-loading {
     text-align: center;
     padding: 3rem;
-    color: hsl(var(--foreground));
-    background: hsl(var(--card));
-    border: var(--border-width) solid hsl(var(--border));
-    box-shadow: var(--shadow-brutal);
+    color: hsl(var(--muted-foreground));
     font-family: var(--font-display);
-    font-weight: 800;
-    text-transform: uppercase;
-    font-size: 1.2rem;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(20px);
+    border-radius: 1rem;
+    border: 1px dashed rgba(0, 0, 0, 0.12);
 }
