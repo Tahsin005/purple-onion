@@ -22,7 +22,8 @@
     "marked": "^18.0.4",
     "mongoose": "^9.9.1",
     "node-fetch": "^2.7.0",
-    "vercel": "^58.4.4"
+    "vercel": "^58.4.4",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

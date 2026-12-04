@@ -64,6 +64,7 @@ const BlogPost = ({ slug, onBack }) => {
         audio.onerror = () => {
             setIsAudioLoading(false);
             setIsPlaying(false);
+            audioRef.current = null;
             alert('Failed to load audio for this post.');
         };
 
@@ -74,6 +75,8 @@ const BlogPost = ({ slug, onBack }) => {
         }).catch(err => {
             console.error('Error playing audio:', err);
             setIsAudioLoading(false);
+            setIsPlaying(false);
+            audioRef.current = null;
             alert('Failed to load audio for this post.');
         });
     };

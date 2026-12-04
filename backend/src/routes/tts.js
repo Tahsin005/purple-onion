@@ -1,5 +1,5 @@
 import express from 'express';
-import { Communicate } from 'edge-tts-universal';
+import { streamEdgeTts } from '../services/edgeTts.js';
 import { getProjection } from '../projections/state.js';
 
 const router = express.Router();
@@ -41,15 +41,14 @@ router.get('/:slug', async (req, res) => {
         res.setHeader('Content-Type', 'audio/mpeg');
         res.setHeader('Transfer-Encoding', 'chunked');
 
-        const communicate = new Communicate(cleanText, { voice: 'en-US-EmmaNeural' });
-        
-        for await (const chunk of communicate.stream()) {
-            if (chunk.type === 'audio' && chunk.data) {
-                res.write(chunk.data);
-            }
+        for await (const chunk of streamEdgeTts(cleanText, { voice: 'en-US-EmmaNeural' })) {
+            if (res.writableEnded || req.destroyed) break;
+            res.write(chunk);
         }
-        
-        res.end();
+
+        if (!res.writableEnded) {
+            res.end();
+        }
     } catch (error) {
         console.error('TTS Streaming Error:', error);
         if (!res.headersSent) {
