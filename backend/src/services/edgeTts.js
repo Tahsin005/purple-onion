@@ -288,7 +288,7 @@ function escapeXml(text) {
         .replace(/'/g, '&apos;');
 }
 
-function splitTextByByteLength(text, maxByteLength = 4096) {
+export function splitTextByByteLength(text, maxByteLength = 3500) {
     const chunks = [];
     let current = '';
     const words = text.split(/(\s+)/);
@@ -430,79 +430,59 @@ function connectAndSynthesizeChunk(textChunk, { voice, rate, volume, pitch }, on
 }
 
 /**
+ * Synthesizes a single text chunk into a complete MP3 Buffer, retrying once on 403 clock skew.
+ */
+export async function synthesizeEdgeTtsChunk(
+    textChunk,
+    { voice = 'en-US-EmmaNeural', rate = '+0%', volume = '+0%', pitch = '+0Hz' } = {}
+) {
+    const runOnce = async () => {
+        const buffers = [];
+        await connectAndSynthesizeChunk(
+            textChunk,
+            { voice, rate, volume, pitch },
+            (audioBuf) => buffers.push(audioBuf)
+        );
+        return Buffer.concat(buffers);
+    };
+
+    try {
+        return await runOnce();
+    } catch (err) {
+        if (err.statusCode === 403) {
+            return await runOnce();
+        }
+        throw err;
+    }
+}
+
+/**
  * Streams MP3 audio buffers from Microsoft Edge TTS for the given text.
+ * Synthesizes chunks with bounded concurrency while yielding them in order.
  */
 export async function* streamEdgeTts(
     text,
     { voice = 'en-US-EmmaNeural', rate = '+0%', volume = '+0%', pitch = '+0Hz' } = {}
 ) {
     const chunks = splitTextByByteLength(text, 3500);
-    for (const chunk of chunks) {
-        const queue = [];
-        let notify = null;
-        let done = false;
-        let streamError = null;
+    const concurrency = 4;
+    let nextToStart = 0;
+    const inFlight = new Map();
 
-        const run = async () => {
-            try {
-                await connectAndSynthesizeChunk(
-                    chunk,
-                    { voice, rate, volume, pitch },
-                    (audioBuf) => {
-                        queue.push(audioBuf);
-                        if (notify) {
-                            const fn = notify;
-                            notify = null;
-                            fn();
-                        }
-                    }
-                );
-            } catch (err) {
-                if (err.statusCode === 403) {
-                    // Retry once after clock skew adjustment.
-                    await connectAndSynthesizeChunk(
-                        chunk,
-                        { voice, rate, volume, pitch },
-                        (audioBuf) => {
-                            queue.push(audioBuf);
-                            if (notify) {
-                                const fn = notify;
-                                notify = null;
-                                fn();
-                            }
-                        }
-                    );
-                } else {
-                    throw err;
-                }
-            }
-        };
-
-        run()
-            .catch((err) => {
-                streamError = err;
-            })
-            .finally(() => {
-                done = true;
-                if (notify) {
-                    const fn = notify;
-                    notify = null;
-                    fn();
-                }
-            });
-
-        while (!done || queue.length > 0) {
-            if (queue.length > 0) {
-                yield queue.shift();
-            } else if (!done) {
-                await new Promise((r) => {
-                    notify = r;
-                });
-            }
+    const startNext = () => {
+        while (inFlight.size < concurrency && nextToStart < chunks.length) {
+            const idx = nextToStart++;
+            inFlight.set(idx, synthesizeEdgeTtsChunk(chunks[idx], { voice, rate, volume, pitch }));
         }
+    };
 
-        if (streamError) {
-            throw streamError;
+    startNext();
+    for (let i = 0; i < chunks.length; i++) {
+        const buf = await inFlight.get(i);
+        inFlight.delete(i);
+        startNext();
+        if (buf.length > 0) {
+            yield buf;
         }
     }
 }

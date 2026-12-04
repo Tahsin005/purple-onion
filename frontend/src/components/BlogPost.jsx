@@ -19,14 +19,30 @@ const BlogPost = ({ slug, onBack }) => {
     const [reactionCount, setReactionCount] = useState(0);
     const [isLiking, setIsLiking] = useState(false);
     const audioRef = useRef(null);
+    const nextAudioRef = useRef(null);
+    const ttsStateRef = useRef({ totalChunks: 0, currentChunk: 0, cancelled: false });
+
+    const cleanupAudio = () => {
+        ttsStateRef.current.cancelled = true;
+        if (audioRef.current) {
+            audioRef.current.onended = null;
+            audioRef.current.onerror = null;
+            audioRef.current.pause();
+            audioRef.current = null;
+        }
+        if (nextAudioRef.current) {
+            nextAudioRef.current.audio.pause();
+            nextAudioRef.current.audio.src = '';
+            nextAudioRef.current = null;
+        }
+        setIsPlaying(false);
+        setIsAudioLoading(false);
+    };
 
     useEffect(() => {
         fetchPost();
         return () => {
-            if (audioRef.current) {
-                audioRef.current.pause();
-                audioRef.current = null;
-            }
+            cleanupAudio();
         };
     }, [slug]);
 
@@ -39,46 +55,104 @@ const BlogPost = ({ slug, onBack }) => {
         return `${minutes}:${seconds.toString().padStart(2, '0')}`;
     };
 
-    const toggleListen = () => {
+    const preloadChunk = (baseUrl, postSlug, chunkIndex, totalChunks) => {
+        if (chunkIndex >= totalChunks) {
+            nextAudioRef.current = null;
+            return;
+        }
+        const nextAudio = new Audio(`${baseUrl}/tts/${postSlug}?chunk=${chunkIndex}`);
+        nextAudio.preload = 'auto';
+        nextAudio.load();
+        nextAudioRef.current = { index: chunkIndex, audio: nextAudio };
+    };
+
+    const playChunk = (baseUrl, postSlug, chunkIndex, totalChunks) => {
+        if (ttsStateRef.current.cancelled) return;
+
+        let audio;
+        if (nextAudioRef.current && nextAudioRef.current.index === chunkIndex) {
+            audio = nextAudioRef.current.audio;
+            nextAudioRef.current = null;
+        } else {
+            audio = new Audio(`${baseUrl}/tts/${postSlug}?chunk=${chunkIndex}`);
+        }
+
+        ttsStateRef.current.currentChunk = chunkIndex;
+        setIsAudioLoading(true);
+
+        audio.onplaying = () => setIsAudioLoading(false);
+        audio.onwaiting = () => setIsAudioLoading(true);
+        audio.onended = () => {
+            if (ttsStateRef.current.cancelled) return;
+            const nextIndex = chunkIndex + 1;
+            if (nextIndex < totalChunks) {
+                playChunk(baseUrl, postSlug, nextIndex, totalChunks);
+            } else {
+                audioRef.current = null;
+                setIsPlaying(false);
+                setIsAudioLoading(false);
+            }
+        };
+        audio.onerror = () => {
+            if (ttsStateRef.current.cancelled) return;
+            cleanupAudio();
+            alert('Failed to load audio for this post.');
+        };
+
+        audioRef.current = audio;
+        preloadChunk(baseUrl, postSlug, chunkIndex + 1, totalChunks);
+
+        audio.play().then(() => {
+            if (!ttsStateRef.current.cancelled) {
+                setIsPlaying(true);
+            }
+        }).catch(err => {
+            if (ttsStateRef.current.cancelled) return;
+            console.error('Error playing audio:', err);
+            cleanupAudio();
+            alert('Failed to load audio for this post.');
+        });
+    };
+
+    const toggleListen = async () => {
         if (audioRef.current) {
             if (isPlaying) {
                 audioRef.current.pause();
                 setIsPlaying(false);
             } else {
-                audioRef.current.play();
-                setIsPlaying(true);
+                audioRef.current.play().then(() => {
+                    setIsPlaying(true);
+                }).catch(err => {
+                    console.error('Error resuming audio:', err);
+                    cleanupAudio();
+                    alert('Failed to load audio for this post.');
+                });
             }
             return;
         }
 
         const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
-        const audioUrl = `${baseUrl}/tts/${post.slug}`;
-        
-        const audio = new Audio(audioUrl);
-        
+        ttsStateRef.current = { totalChunks: 0, currentChunk: 0, cancelled: false };
         setIsAudioLoading(true);
-        
-        audio.onplaying = () => setIsAudioLoading(false);
-        audio.onwaiting = () => setIsAudioLoading(true);
-        audio.onended = () => setIsPlaying(false);
-        audio.onerror = () => {
-            setIsAudioLoading(false);
-            setIsPlaying(false);
-            audioRef.current = null;
-            alert('Failed to load audio for this post.');
-        };
 
-        audioRef.current = audio;
-
-        audio.play().then(() => {
-            setIsPlaying(true);
-        }).catch(err => {
-            console.error('Error playing audio:', err);
-            setIsAudioLoading(false);
-            setIsPlaying(false);
-            audioRef.current = null;
+        try {
+            const res = await fetch(`${baseUrl}/tts/${post.slug}/info`);
+            if (!res.ok) {
+                throw new Error(`TTS info failed with ${res.status}`);
+            }
+            const { totalChunks } = await res.json();
+            if (!totalChunks) {
+                throw new Error('No audio chunks available');
+            }
+            if (ttsStateRef.current.cancelled) return;
+            ttsStateRef.current.totalChunks = totalChunks;
+            playChunk(baseUrl, post.slug, 0, totalChunks);
+        } catch (err) {
+            if (ttsStateRef.current.cancelled) return;
+            console.error('Error initializing audio:', err);
+            cleanupAudio();
             alert('Failed to load audio for this post.');
-        });
+        }
     };
 
     const handleShare = async () => {
