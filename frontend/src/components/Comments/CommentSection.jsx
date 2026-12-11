@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { blogApi } from '../../services/api';
 import CommentForm from './CommentForm';
 import CommentNode from './CommentNode';
@@ -62,7 +63,7 @@ const CommentSection = ({ slug }) => {
             setComments(prev => [...prev, newComment]);
         } catch (error) {
             console.error('Failed to post comment', error);
-            alert('Failed to post comment. Please try again.');
+            toast.error('Failed to post comment. Please try again.');
         }
     };
 

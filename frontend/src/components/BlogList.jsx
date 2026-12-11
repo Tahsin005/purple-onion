@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TriangleAlert, Clock, ArrowRight, RefreshCw, Eye } from 'lucide-react';
+import { TriangleAlert, Clock, ArrowRight, RefreshCw, Eye, FileText } from 'lucide-react';
 import { blogApi } from '../services/api';
 import './BlogList.css';
 
@@ -35,61 +35,59 @@ const BlogList = ({ onPostClick }) => {
 
     if (loading) {
         return (
-            <div className="blog-list">
-                <div className="section-label">
-                    <span className="section-label-dot" />
-                    All Posts
-                </div>
+            <section className="blog-list">
+                <div className="section-label">All Posts</div>
                 <div className="blog-grid">
                     {[1, 2, 3, 4, 5, 6].map(i => (
-                        <div key={i} className="skeleton-card glass-card">
+                        <div key={i} className="skeleton-card">
                             <div className="sk-line skeleton skeleton-img" />
                             <div className="skeleton-body">
-                                <div className="sk-line skeleton" style={{ height: '1.1rem', width: '85%' }} />
-                                <div className="sk-line skeleton" style={{ height: '0.75rem', width: '40%' }} />
-                                <div className="sk-line skeleton" style={{ height: '0.85rem', width: '100%' }} />
-                                <div className="sk-line skeleton" style={{ height: '0.85rem', width: '75%' }} />
+                                <div className="sk-line skeleton" style={{ height: '1.125rem', width: '85%' }} />
+                                <div className="sk-line skeleton" style={{ height: '0.75rem', width: '45%' }} />
+                                <div className="sk-line skeleton" style={{ height: '0.875rem', width: '100%' }} />
+                                <div className="sk-line skeleton" style={{ height: '0.875rem', width: '75%' }} />
                             </div>
                         </div>
                     ))}
                 </div>
-            </div>
+            </section>
         );
     }
 
     if (error) {
         return (
-            <div className="blog-list">
-                <div className="error-state glass-panel">
+            <section className="blog-list">
+                <div className="error-state">
                     <div className="error-icon-container">
-                        <TriangleAlert size={56} strokeWidth={1.5} />
+                        <TriangleAlert size={40} strokeWidth={1.75} aria-hidden="true" />
                     </div>
                     <h2>Something went wrong</h2>
                     <p>{error}</p>
                     <button onClick={fetchPosts} className="btn-retry">
-                        <RefreshCw size={15} /> Try Again
+                        <RefreshCw size={15} aria-hidden="true" /> Try Again
                     </button>
                 </div>
-            </div>
+            </section>
         );
     }
 
     if (posts.length === 0) {
         return (
-            <div className="blog-list">
-                <div className="empty-state glass-panel">
-                    <span className="empty-icon">📝</span>
+            <section className="blog-list">
+                <div className="empty-state">
+                    <div className="empty-icon-container">
+                        <FileText size={40} strokeWidth={1.5} aria-hidden="true" />
+                    </div>
                     <h2>No posts yet</h2>
-                    <p>Start writing by posting in your Discord blog channel!</p>
+                    <p>Start writing by posting in your Discord blog channel.</p>
                 </div>
-            </div>
+            </section>
         );
     }
 
     return (
-        <div className="blog-list">
+        <section className="blog-list">
             <div className="section-label">
-                <span className="section-label-dot" />
                 {posts.length} {posts.length === 1 ? 'Post' : 'Posts'}
             </div>
             <div className="blog-grid">
@@ -102,11 +100,16 @@ const BlogList = ({ onPostClick }) => {
                     return (
                         <article
                             key={post.slug}
-                            className="blog-card glass-card glass-shimmer glass-hover"
+                            className="blog-card"
                             onClick={() => onPostClick(post.slug)}
                             role="button"
                             tabIndex={0}
-                            onKeyDown={(e) => e.key === 'Enter' && onPostClick(post.slug)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    onPostClick(post.slug);
+                                }
+                            }}
                         >
                             {featuredImage && (
                                 <div className="blog-card-image">
@@ -122,11 +125,11 @@ const BlogList = ({ onPostClick }) => {
 
                                 <div className="blog-card-meta">
                                     <span className="reading-time">
-                                        <Clock size={13} className="meta-icon" />
+                                        <Clock size={13} className="meta-icon" aria-hidden="true" />
                                         {post.readingTime} min read
                                     </span>
-                                    <span className="view-count" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'hsl(var(--muted-foreground))' }}>
-                                        <Eye size={13} className="meta-icon" />
+                                    <span className="view-count">
+                                        <Eye size={13} className="meta-icon" aria-hidden="true" />
                                         {post.viewCount || 0} views
                                     </span>
                                 </div>
@@ -144,14 +147,14 @@ const BlogList = ({ onPostClick }) => {
                                 )}
 
                                 <span className="read-more-link">
-                                    Read article <ArrowRight size={13} className="arrow-icon" />
+                                    Read article <ArrowRight size={14} className="arrow-icon" aria-hidden="true" />
                                 </span>
                             </div>
                         </article>
                     );
                 })}
             </div>
-        </div>
+        </section>
     );
 };
 

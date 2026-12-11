@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { blogApi } from '../services/api';
 import toast from 'react-hot-toast';
-import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw, Play, Pause, Link as LinkIcon, Check, Loader2, Heart, Eye } from 'lucide-react';
+import { ArrowUp, TriangleAlert, Clock, ChevronLeft, RefreshCw, Play, Pause, Link as LinkIcon, Loader2, Eye } from 'lucide-react';
 import CommentSection from './Comments/CommentSection';
 import './BlogPost.css';
 import 'highlight.js/styles/github-dark.css';
@@ -96,7 +96,7 @@ const BlogPost = ({ slug, onBack }) => {
         audio.onerror = () => {
             if (ttsStateRef.current.cancelled) return;
             cleanupAudio();
-            alert('Failed to load audio for this post.');
+            toast.error('Failed to load audio for this post.');
         };
 
         audioRef.current = audio;
@@ -110,7 +110,7 @@ const BlogPost = ({ slug, onBack }) => {
             if (ttsStateRef.current.cancelled) return;
             console.error('Error playing audio:', err);
             cleanupAudio();
-            alert('Failed to load audio for this post.');
+            toast.error('Failed to load audio for this post.');
         });
     };
 
@@ -125,7 +125,7 @@ const BlogPost = ({ slug, onBack }) => {
                 }).catch(err => {
                     console.error('Error resuming audio:', err);
                     cleanupAudio();
-                    alert('Failed to load audio for this post.');
+                    toast.error('Failed to load audio for this post.');
                 });
             }
             return;
@@ -151,7 +151,7 @@ const BlogPost = ({ slug, onBack }) => {
             if (ttsStateRef.current.cancelled) return;
             console.error('Error initializing audio:', err);
             cleanupAudio();
-            alert('Failed to load audio for this post.');
+            toast.error('Failed to load audio for this post.');
         }
     };
 
@@ -205,13 +205,10 @@ const BlogPost = ({ slug, onBack }) => {
         return (
             <div className="blog-post-page post-skeleton">
                 <div className="sk-back skeleton" />
-
                 <div className="sk-hero skeleton" />
-
                 <div className="sk-title-1 skeleton" />
                 <div className="sk-title-2 skeleton" />
                 <div className="sk-meta skeleton" />
-
                 {[100, 90, 100, 80, 100, 70, 100, 85].map((w, i) => (
                     <div key={i} className="sk-body-line skeleton" style={{ width: `${w}%` }} />
                 ))}
@@ -223,16 +220,16 @@ const BlogPost = ({ slug, onBack }) => {
         return (
             <div className="blog-post-page">
                 <button onClick={onBack} className="back-button">
-                    <ChevronLeft size={15} /> Back
+                    <ChevronLeft size={16} aria-hidden="true" /> Back
                 </button>
-                <div className="error-state" style={{ marginTop: '2rem' }}>
+                <div className="error-state">
                     <div className="error-icon-container">
-                        <TriangleAlert size={52} strokeWidth={1.5} />
+                        <TriangleAlert size={40} strokeWidth={1.75} aria-hidden="true" />
                     </div>
                     <h2>Post not found</h2>
                     <p>{error || 'The post you are looking for does not exist.'}</p>
                     <button onClick={onBack} className="btn-retry">
-                        <RefreshCw size={14} /> Back to Blog
+                        <RefreshCw size={15} aria-hidden="true" /> Back to Blog
                     </button>
                 </div>
             </div>
@@ -262,7 +259,7 @@ const BlogPost = ({ slug, onBack }) => {
             </Helmet>
 
             <button onClick={onBack} className="back-button">
-                <ChevronLeft size={15} /> All Posts
+                <ChevronLeft size={16} aria-hidden="true" /> All Posts
             </button>
 
             {post.images && post.images.length > 0 && (
@@ -280,11 +277,11 @@ const BlogPost = ({ slug, onBack }) => {
 
                     <div className="post-meta-row">
                         <span className="post-reading-time">
-                            <Clock size={13} style={{ marginRight: '0.35rem' }} />
+                            <Clock size={14} aria-hidden="true" />
                             {post.readingTime} min read
                         </span>
-                        <span className="post-view-count" style={{ marginLeft: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                            <Eye size={13} />
+                        <span className="post-view-count">
+                            <Eye size={14} aria-hidden="true" />
                             {post.viewCount || 0} views
                         </span>
                     </div>
@@ -300,28 +297,37 @@ const BlogPost = ({ slug, onBack }) => {
 
                 <div className="post-actions">
                     <div className="post-actions-left">
-                        <button className="listen-btn" onClick={toggleListen} disabled={isAudioLoading} aria-label={isPlaying ? "Pause article" : "Listen to article"}>
+                        <button
+                            className="listen-btn"
+                            onClick={toggleListen}
+                            disabled={isAudioLoading}
+                            aria-label={isPlaying ? 'Pause article' : 'Listen to article'}
+                        >
                             <div className="play-icon-wrapper">
                                 {isAudioLoading ? (
-                                    <Loader2 size={16} className="spin-animation" />
+                                    <Loader2 size={15} className="spin-animation" aria-hidden="true" />
                                 ) : isPlaying ? (
-                                    <Pause size={16} fill="currentColor" />
+                                    <Pause size={15} fill="currentColor" aria-hidden="true" />
                                 ) : (
-                                    <Play size={16} fill="currentColor" />
+                                    <Play size={15} fill="currentColor" aria-hidden="true" />
                                 )}
                             </div>
-                            <span>{isAudioLoading ? 'Loading audio...' : 'Listen to article'}</span>
+                            <span>{isAudioLoading ? 'Loading audio...' : isPlaying ? 'Pause audio' : 'Listen to article'}</span>
                         </button>
-                        <div className="listen-divider"></div>
+                        <div className="listen-divider" aria-hidden="true" />
                         <span className="listen-duration">{getDurationText()}</span>
                     </div>
                     <div className="post-actions-right">
-                        <button className="share-btn" onClick={handleLike} disabled={isLiking} style={{ marginRight: '10px' }}>
-                            <ArrowUp size={16} color={reactionCount > 0 ? "hsl(var(--primary))" : "currentColor"} strokeWidth={reactionCount > 0 ? 3 : 2} />
+                        <button
+                            className={`share-btn ${reactionCount > 0 ? 'is-active' : ''}`}
+                            onClick={handleLike}
+                            disabled={isLiking}
+                        >
+                            <ArrowUp size={15} strokeWidth={reactionCount > 0 ? 2.5 : 2} aria-hidden="true" />
                             <span>{reactionCount > 0 ? reactionCount : 'Upvote'}</span>
                         </button>
                         <button className="share-btn" onClick={handleShare}>
-                            <LinkIcon size={16} />
+                            <LinkIcon size={15} aria-hidden="true" />
                             <span>Share</span>
                         </button>
                     </div>
@@ -360,7 +366,7 @@ const BlogPost = ({ slug, onBack }) => {
                 className="scroll-top-btn"
                 aria-label="Scroll to top"
             >
-                <ArrowUp size={18} />
+                <ArrowUp size={18} aria-hidden="true" />
             </button>
         </div>
     );

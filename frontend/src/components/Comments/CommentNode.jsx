@@ -39,13 +39,17 @@ const CommentNode = ({ comment, childrenNodes, currentUserId, defaultName, onRep
                     {comment.content}
                 </div>
                 <div className="comment-actions">
-                    <button className="comment-action-btn upvote-btn" onClick={handleUpvote} disabled={isUpvoting}>
-                        <ArrowUp size={14} color={comment.upvotes > 0 ? "hsl(var(--primary))" : "currentColor"} strokeWidth={comment.upvotes > 0 ? 3 : 2} />
+                    <button
+                        className={`comment-action-btn upvote-btn ${comment.upvotes > 0 ? 'is-active' : ''}`}
+                        onClick={handleUpvote}
+                        disabled={isUpvoting}
+                    >
+                        <ArrowUp size={14} strokeWidth={comment.upvotes > 0 ? 2.5 : 2} aria-hidden="true" />
                         <span>{comment.upvotes > 0 ? comment.upvotes : 'Upvote'}</span>
                     </button>
                     {comment.depth < 2 && (
                         <button className="comment-action-btn reply-btn" onClick={() => setIsReplying(!isReplying)}>
-                            <Reply size={14} />
+                            <Reply size={14} aria-hidden="true" />
                             <span>Reply</span>
                         </button>
                     )}
